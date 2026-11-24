@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trafficlaw.local/schemas/trafficlaw-qa-annotation-v2.1.json",
+  "title": "TrafficLaw-QA fact-level calibration submission",
+  "description": "Development-only schema. It does not authorize legal labels, Human Gold, or corpus source use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_status",
+    "dataset_id",
+    "source_dataset_sha256",
+    "calibration_package_sha256",
+    "package_slot",
+    "submission_status",
+    "reviewer",
+    "source_use_status",
+    "items"
+  ],
+  "properties": {
+    "schema_id": { "const": "trafficlaw-qa-annotation-v2.1" },
+    "schema_status": { "const": "DEVELOPMENT_TOOL_SCHEMA" },
+    "dataset_id": { "const": "TrafficLaw-QA-v1" },
+    "source_dataset_sha256": { "$ref": "#/$defs/sha256" },
+    "calibration_package_sha256": { "$ref": "#/$defs/sha256" },
+    "package_slot": { "enum": ["A", "B"] },
+    "submission_status": { "enum": ["DRAFT", "SUBMITTED"] },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_id", "role"],
+      "properties": {
+        "reviewer_id": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "source_use_status": { "const": "NOT_PROVIDED" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "factValue": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "maxLength": 1000 },
+        {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 100 },
+          "uniqueItems": true,
+          "maxItems": 10
+        }
+      ]
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "fact_status", "conflict_values", "utterance_refs", "external_verification", "rationale"],
+      "properties": {
+        "value": { "$ref": "#/$defs/factValue" },
+        "fact_status": { "enum": ["KNOWN", "UNKNOWN", "CONFLICT", "NOT_APPLICABLE", "UNASSESSED"] },
+        "conflict_values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "utterance_ref"],
+            "properties": {
+              "value": { "$ref": "#/$defs/factValue" },
+              "utterance_ref": { "type": "string", "minLength": 1 }
+            }
+          },
+          "maxItems": 10
+        },
+        "utterance_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "maxItems": 20
+        },
+        "external_verification": { "enum": ["REPORTED_ONLY", "UNASSESSED"] },
+        "rationale": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opaque_id",
+        "display_position",
+        "turn_number",
+        "visible_utterance_refs",
+        "facts",
+        "expected_action",
+        "answerability",
+        "legal_applicability_status",
+        "relevance_status",
+        "source_evidence_status",
+        "relevant_provisions",
+        "evidence_spans",
+        "reviewer_rationale",
+        "review_status"
+      ],
+      "properties": {
+        "opaque_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "conversation_ref": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "event_ref": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "display_position": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "turn_number": { "type": "integer", "minimum": 1 },
+        "revision": { "type": "integer", "minimum": 0 },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["history", "current"],
+          "properties": {
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["utterance_ref", "turn_number", "text"],
+                "properties": {
+                  "utterance_ref": { "type": "string", "minLength": 1 },
+                  "turn_number": { "type": "integer", "minimum": 1 },
+                  "text": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "current": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["utterance_ref", "turn_number", "text"],
+              "properties": {
+                "utterance_ref": { "type": "string", "minLength": 1 },
+                "turn_number": { "type": "integer", "minimum": 1 },
+                "text": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "visible_utterance_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intent", "mode", "event_date", "vehicle_type", "signal_state", "signal_applicability", "crossing_state", "actual_conduct", "intended_direction", "missing_slots"],
+          "properties": {
+            "intent": { "$ref": "#/$defs/fact" },
+            "mode": { "$ref": "#/$defs/fact" },
+            "event_date": { "$ref": "#/$defs/fact" },
+            "vehicle_type": { "$ref": "#/$defs/fact" },
+            "signal_state": { "$ref": "#/$defs/fact" },
+            "signal_applicability": { "$ref": "#/$defs/fact" },
+            "crossing_state": { "$ref": "#/$defs/fact" },
+            "actual_conduct": { "$ref": "#/$defs/fact" },
+            "intended_direction": { "$ref": "#/$defs/fact" },
+            "missing_slots": { "$ref": "#/$defs/fact" }
+          }
+        },
+        "expected_action": { "const": "UNASSESSED" },
+        "answerability": { "enum": ["UNASSESSED", "REVIEW_REQUIRED"] },
+        "legal_applicability_status": { "enum": ["UNASSESSED", "REVIEW_REQUIRED"] },
+        "relevance_status": { "enum": ["UNASSESSED", "REVIEW_REQUIRED"] },
+        "source_evidence_status": { "enum": ["UNASSESSED", "REVIEW_REQUIRED"] },
+        "relevant_provisions": { "type": "array", "maxItems": 0 },
+        "evidence_spans": { "type": "array", "maxItems": 0 },
+        "reviewer_rationale": { "type": "string", "maxLength": 4000 },
+        "review_status": { "enum": ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED"] }
+      }
+    }
+  }
+}

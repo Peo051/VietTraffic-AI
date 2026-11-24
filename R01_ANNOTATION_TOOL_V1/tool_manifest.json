@@ -1,0 +1,78 @@
+{
+  "tool_id": "TRAFFICLAW-R01-ANNOTATION-TOOL-V1",
+  "status": "APPROVED_EXTERNAL_ONLY_DEVELOPMENT_CALIBRATION",
+  "decision_record": {
+    "reference": "User confirmation in the current Codex conversation: TRAFFICLAW AI — R01-A RESEARCH APPROVAL & ANNOTATION TOOL IMPLEMENTATION",
+    "declared_roles": [
+      "Research Owner",
+      "Implementation Owner"
+    ],
+    "organizational_authority": "NOT_INDEPENDENTLY_VERIFIED",
+    "approval_event_timestamp": "NOT_CAPTURED_FROM_MESSAGE_METADATA",
+    "workspace_recorded_at_utc": "2026-11-24T14:40:09Z"
+  },
+  "decisions": {
+    "R01_RESEARCH_PROTOCOL": "APPROVED_FOR_DEVELOPMENT_CALIBRATION",
+    "R01_ANNOTATION_SCHEMA_V2": "REVISION_REQUIRED",
+    "R01_ANNOTATION_TOOL_IMPLEMENTATION": "APPROVED_EXTERNAL_ONLY",
+    "SYNTHETIC_DATASET_USE": "DEVELOPMENT_ONLY",
+    "PRIMARY_RETRIEVAL_METRIC": "HITRATE_AT_5",
+    "MICRO_RECALL_AT_1_5": "APPROVED",
+    "MRR": "APPROVED_WITH_EXPLICIT_CUTOFF_VALUE_NOT_CAPTURED",
+    "NDCG_AT_10": "DEFERRED",
+    "HUMAN_GOLD_APPROVAL": "NOT_PROVIDED",
+    "LEGAL_CORPUS_SOURCE_USE": "NOT_PROVIDED"
+  },
+  "scope": {
+    "workspace": "E:/NCKH/CuocThi2_2026",
+    "tool_directory": "R01_ANNOTATION_TOOL_V1",
+    "repository": "VN-traffic-law",
+    "repository_changes_authorized": false,
+    "calibration_items": 20,
+    "selected_synthetic_conversations": 10,
+    "legal_corpus_search_or_bm25": false,
+    "source_approval_or_human_gold_creation": false,
+    "reviewer_identity_authentication": false,
+    "files_created_by_allowlist": [
+      "annotation_app.py",
+      "annotation_schema_v2_1.json",
+      "annotation_validator.py",
+      "agreement.py",
+      "test_annotation_validator.py",
+      "test_agreement.py",
+      "README.md",
+      "tool_manifest.json"
+    ]
+  },
+  "pinned_inputs": {
+    "readiness_report_sha256": "D1E705CA370FE79D218FEBAD69E4E97373B8F52008F02A55AE4CD63497886F00",
+    "calibration_package_manifest_sha256": "994BE5571EB4C8BE5CF14AB0FBAA8E171BD6EFC9FD62EEBFB0C03653282AA949",
+    "dataset_sha256": "6AE943A9395F36D911270A5B291666AD608D58F562E9AA27DA378D536CDF2F45",
+    "source_evidence_report_sha256": "FE1472A3E1A535F39BAF95FF7607926E321C194978A7CE51252F03FB05FB110C",
+    "reviewer_a_package_sha256": "85A64AB44B7D54B127963079673553B65782E06BAB19E8940D5C556DA729671F",
+    "reviewer_b_package_sha256": "837DC348FEDC3C1E5064F8B08031247E523B897A05030EF77157CE40FF012CFB"
+  },
+  "tool_file_sha256": {
+    "agreement.py": "D384F833AE8BCC142557C714E66EA6E3DA5980019AD3699CA0B25D886412AEC2",
+    "annotation_app.py": "3D49350CFBEC2AA3872031895BA2408A946D718EC1EAD2AE8B349C41643E4DA4",
+    "annotation_schema_v2_1.json": "C1AA190D6273B165BC7D81E2D04A9DC51A33DA010AF97BFCDC22C1444531CDBD",
+    "annotation_validator.py": "BEE5376043466C18CD81375F4B0B67843A028BFB997C2A963B7A8A48D2AD2C4E",
+    "README.md": "D1494F35A117B21627D8817617586173D2F5CF641CEC867E0BAA76FC984129E6",
+    "test_agreement.py": "AAB54CCA412DBDDB7A54F42E159F4D21A104671AF6902FAAB07FE1E5D3CE8DF6",
+    "test_annotation_validator.py": "054B25651C6CAE4D9298FF235A9F054B920606D912A39CE34F77456F06C30715"
+  },
+  "environment_observed": {
+    "python": "3.13.9",
+    "jsonschema": "4.25.1",
+    "ruff": "0.15.8",
+    "tkinter_import": "AVAILABLE"
+  },
+  "project_gates": {
+    "D2_PUBLIC_ANSWER_GATE": "BLOCKED",
+    "P1_02": "OPEN",
+    "AUTHORIZATION_GATE": "PARTIAL",
+    "PHASE_0_5": "FAIL / NO-GO",
+    "PRODUCTION_RELEASE_AUTHORIZATION": "NOT_PROVIDED"
+  },
+  "manifest_note": "This manifest records declared approvals and file/input pins; it is not independent evidence of organizational appointment or legal authority. Its own SHA-256 is recorded in the external acceptance report."
+}
