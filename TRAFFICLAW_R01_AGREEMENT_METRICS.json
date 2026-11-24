@@ -1,0 +1,580 @@
+{
+  "status": "DESCRIPTIVE_AI_TO_AI_ONLY_NOT_HUMAN_INTER_ANNOTATOR_AGREEMENT",
+  "generated_at": "2026-11-24T23:32:42+07:00",
+  "sample": {
+    "dataset_id": "TrafficLaw-QA-v1",
+    "dataset_sha256": "6AE943A9395F36D911270A5B291666AD608D58F562E9AA27DA378D536CDF2F45",
+    "conversations": 10,
+    "turns": 20,
+    "fact_slots": 10,
+    "fact_cells": 200,
+    "matched_opaque_ids": 20,
+    "immutable_input_matches": 20
+  },
+  "provenance": {
+    "A_origin": "AI_ASSISTED",
+    "B_origin": "AI_ASSISTED",
+    "A_submission": "DRAFT",
+    "B_submission": "DRAFT",
+    "A_reviewer_id_present": false,
+    "B_reviewer_id_present": false,
+    "human_independence_verified": false
+  },
+  "method": {
+    "basis": "Read agreement.py _field_report/_nominal_kappa formulas; direct tool refuses these DRAFT exports because reviewer IDs are blank and status is not SUBMITTED. Reproduced the field denominator, KNOWN:value canonicalization, nominal kappa, and conflict/UNASSESSED exclusions in a separate ephemeral Python calculation.",
+    "raw_agreement": "field-level agreement count / eligible paired denominator; conflict and unassessed/missing pairs excluded; missing_slots has no eligible pair.",
+    "kappa": "Nominal Cohen kappa on eligible pairs; descriptive only, unstable in sparse or constant-label fields.",
+    "additional_metrics": "Status-only, full-label and both-KNOWN value agreement use explicitly stated denominators.",
+    "retrieval_metrics": "NOT_CALCULATED_NO_RETRIEVAL_EXPERIMENT_OR_ADJUDICATED_RELEVANCE"
+  },
+  "completion": {
+    "A": {
+      "by_status": {
+        "UNKNOWN": 158,
+        "KNOWN": 18,
+        "UNASSESSED": 22,
+        "CONFLICT": 2
+      },
+      "assessed": 178,
+      "unassessed": 22,
+      "assessment_rate": 0.89
+    },
+    "B": {
+      "by_status": {
+        "KNOWN": 51,
+        "UNKNOWN": 123,
+        "UNASSESSED": 24,
+        "CONFLICT": 2
+      },
+      "assessed": 176,
+      "unassessed": 24,
+      "assessment_rate": 0.88
+    }
+  },
+  "aggregate": {
+    "tool_eligible_pooled": {
+      "matches": 139,
+      "denominator": 174,
+      "rate": 0.7988505747126436
+    },
+    "status_only_all_cells": {
+      "matches": 165,
+      "denominator": 200,
+      "rate": 0.825
+    },
+    "status_only_both_assessed": {
+      "matches": 143,
+      "denominator": 176,
+      "rate": 0.8125
+    },
+    "status_value_conflict_exact_both_assessed": {
+      "matches": 141,
+      "denominator": 176,
+      "rate": 0.8011363636363636
+    },
+    "all_cell_exact_including_unassessed": {
+      "matches": 163,
+      "denominator": 200,
+      "warning": "Includes matching UNASSESSED values; not accuracy."
+    }
+  },
+  "per_field": {
+    "intent": {
+      "paired_denominator": 20,
+      "agreement_count": 3,
+      "disagreement_count": 17,
+      "raw_agreement": 0.15,
+      "cohens_kappa": 0.060773480662983416,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 4,
+      "both_known_value_agreements": 3,
+      "both_known_value_disagreements": 1,
+      "full_label_exact_count_out_of_20": 3,
+      "A_status_counts": {
+        "UNKNOWN": 16,
+        "KNOWN": 4
+      },
+      "B_status_counts": {
+        "KNOWN": 20
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 4,
+        "UNKNOWN__KNOWN": 16
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"CASE_SPECIFIC\"",
+          "KNOWN:\"FACT_CORRECTION\"",
+          "KNOWN:\"OTHER\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "mode": {
+      "paired_denominator": 20,
+      "agreement_count": 3,
+      "disagreement_count": 17,
+      "raw_agreement": 0.15,
+      "cohens_kappa": 0.060773480662983416,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 4,
+      "both_known_value_agreements": 3,
+      "both_known_value_disagreements": 1,
+      "full_label_exact_count_out_of_20": 3,
+      "A_status_counts": {
+        "UNKNOWN": 16,
+        "KNOWN": 4
+      },
+      "B_status_counts": {
+        "KNOWN": 20
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 4,
+        "UNKNOWN__KNOWN": 16
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"CASE_SPECIFIC\"",
+          "KNOWN:\"CORRECTION\"",
+          "KNOWN:\"OTHER\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "event_date": {
+      "paired_denominator": 20,
+      "agreement_count": 19,
+      "disagreement_count": 1,
+      "raw_agreement": 0.95,
+      "cohens_kappa": 0.8399999999999999,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 3,
+      "both_known_value_agreements": 3,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 19,
+      "A_status_counts": {
+        "UNKNOWN": 17,
+        "KNOWN": 3
+      },
+      "B_status_counts": {
+        "UNKNOWN": 16,
+        "KNOWN": 4
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 3,
+        "UNKNOWN__KNOWN": 1,
+        "UNKNOWN__UNKNOWN": 16
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"2025-02-10\"",
+          "KNOWN:\"2025-02-11\"",
+          "KNOWN:\"2025-04-10\"",
+          "KNOWN:\"2025-04-12\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    "vehicle_type": {
+      "paired_denominator": 20,
+      "agreement_count": 20,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 0,
+      "both_known_value_agreements": 0,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "UNKNOWN": 20
+      },
+      "B_status_counts": {
+        "UNKNOWN": 20
+      },
+      "status_pair_counts": {
+        "UNKNOWN__UNKNOWN": 20
+      },
+      "contingency_matrix": {
+        "labels": [
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            20
+          ]
+        ]
+      }
+    },
+    "signal_state": {
+      "paired_denominator": 18,
+      "agreement_count": 18,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 2,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 3,
+      "both_known_value_agreements": 3,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 18,
+      "A_status_counts": {
+        "UNKNOWN": 17,
+        "KNOWN": 3
+      },
+      "B_status_counts": {
+        "UNASSESSED": 2,
+        "KNOWN": 3,
+        "UNKNOWN": 15
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 3,
+        "UNKNOWN__UNASSESSED": 2,
+        "UNKNOWN__UNKNOWN": 15
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"RED\"",
+          "KNOWN:\"YELLOW_FLASHING\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            15
+          ]
+        ]
+      }
+    },
+    "signal_applicability": {
+      "paired_denominator": 20,
+      "agreement_count": 20,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 0,
+      "both_known_value_agreements": 0,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "UNKNOWN": 20
+      },
+      "B_status_counts": {
+        "UNKNOWN": 20
+      },
+      "status_pair_counts": {
+        "UNKNOWN__UNKNOWN": 20
+      },
+      "contingency_matrix": {
+        "labels": [
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            20
+          ]
+        ]
+      }
+    },
+    "crossing_state": {
+      "paired_denominator": 18,
+      "agreement_count": 18,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 2,
+      "both_known_pairs": 0,
+      "both_known_value_agreements": 0,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "UNKNOWN": 18,
+        "CONFLICT": 2
+      },
+      "B_status_counts": {
+        "UNKNOWN": 18,
+        "CONFLICT": 2
+      },
+      "status_pair_counts": {
+        "CONFLICT__CONFLICT": 2,
+        "UNKNOWN__UNKNOWN": 18
+      },
+      "contingency_matrix": {
+        "labels": [
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            18
+          ]
+        ]
+      }
+    },
+    "actual_conduct": {
+      "paired_denominator": 18,
+      "agreement_count": 18,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 2,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 2,
+      "both_known_value_agreements": 2,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "UNKNOWN": 16,
+        "KNOWN": 2,
+        "UNASSESSED": 2
+      },
+      "B_status_counts": {
+        "UNKNOWN": 16,
+        "KNOWN": 2,
+        "UNASSESSED": 2
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 2,
+        "UNASSESSED__UNASSESSED": 2,
+        "UNKNOWN__UNKNOWN": 16
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"OTHER\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    "intended_direction": {
+      "paired_denominator": 20,
+      "agreement_count": 20,
+      "disagreement_count": 0,
+      "raw_agreement": 1.0,
+      "cohens_kappa": 1.0,
+      "kappa_status": "DESCRIPTIVE_AI_TO_AI_NOT_HUMAN_IAA",
+      "excluded_unassessed_or_missing": 0,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 2,
+      "both_known_value_agreements": 2,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "KNOWN": 2,
+        "UNKNOWN": 18
+      },
+      "B_status_counts": {
+        "KNOWN": 2,
+        "UNKNOWN": 18
+      },
+      "status_pair_counts": {
+        "KNOWN__KNOWN": 2,
+        "UNKNOWN__UNKNOWN": 18
+      },
+      "contingency_matrix": {
+        "labels": [
+          "KNOWN:\"STRAIGHT\"",
+          "UNKNOWN"
+        ],
+        "counts": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            18
+          ]
+        ]
+      }
+    },
+    "missing_slots": {
+      "paired_denominator": 0,
+      "agreement_count": 0,
+      "disagreement_count": 0,
+      "raw_agreement": null,
+      "cohens_kappa": null,
+      "kappa_status": "NOT_APPLICABLE_MULTI_LABEL_SLOT",
+      "excluded_unassessed_or_missing": 20,
+      "excluded_conflict_or_unresolved": 0,
+      "both_known_pairs": 0,
+      "both_known_value_agreements": 0,
+      "both_known_value_disagreements": 0,
+      "full_label_exact_count_out_of_20": 20,
+      "A_status_counts": {
+        "UNASSESSED": 20
+      },
+      "B_status_counts": {
+        "UNASSESSED": 20
+      },
+      "status_pair_counts": {
+        "UNASSESSED__UNASSESSED": 20
+      },
+      "contingency_matrix": {
+        "labels": [],
+        "counts": []
+      }
+    }
+  },
+  "integrity": {
+    "validator_results": {
+      "A": {
+        "validate_submission_full_cohort": [],
+        "validate_draft_structure": [],
+        "source_chronology": []
+      },
+      "B": {
+        "validate_submission_full_cohort": [],
+        "validate_draft_structure": [],
+        "source_chronology": []
+      }
+    },
+    "fact_rationale_mismatch": 200,
+    "utterance_reference_mismatch_by_field": {
+      "intent": 14,
+      "mode": 14,
+      "event_date": 16,
+      "vehicle_type": 16,
+      "signal_state": 16,
+      "signal_applicability": 19,
+      "crossing_state": 12,
+      "actual_conduct": 13,
+      "intended_direction": 19,
+      "missing_slots": 0
+    },
+    "identical_complete_fact_objects": 0
+  },
+  "environment": {
+    "python": "3.13.9",
+    "jsonschema": "4.25.1"
+  },
+  "limits": [
+    "AI-assisted comparison is not Human IAA or Human Gold.",
+    "Agreement does not prove correctness; UNKNOWN is dominant in many fields.",
+    "No legal/source approval or external factual verification.",
+    "No retrieval metrics calculated."
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "artifact_type": "TRAFFICLAW_R01_DUAL_REVIEW_AUDIT_MANIFEST",
+  "status": "AI_TO_AI_CROSS_VALIDATION_COMPLETE_HUMAN_ADJUDICATION_PENDING",
+  "recorded_at": "2026-11-24T23:32:42+07:00",
+  "workspace_root": "E:\\NCKH\\CuocThi2_2026",
+  "nested_repository": "E:\\NCKH\\CuocThi2_2026\\VN-traffic-law",
+  "scope": {
+    "conversations": 10,
+    "turns": 20,
+    "fact_cells": 200,
+    "human_gold": "NOT_PROVIDED",
+    "source_use": "NOT_PROVIDED",
+    "final_adjudications": 0
+  },
+  "provenance": {
+    "A_origin": "AI_ASSISTED",
+    "B_origin": "AI_ASSISTED",
+    "reviewer_ids_present": false,
+    "human_independence_verified": false,
+    "report_type": "AI_TO_AI_ONLY"
+  },
+  "inputs": {
+    "a_annotations": {
+      "path": "REVIEWER_A_OUTPUT\\REVIEWER_A_ANNOTATIONS.json",
+      "sha256": "4D5F7AF3908A30DF50F340DBCEDDD180E5C8891484825F10E8EEC88F386234C3",
+      "expected_sha256": "4D5F7AF3908A30DF50F340DBCEDDD180E5C8891484825F10E8EEC88F386234C3",
+      "pin_check": "MATCH"
+    },
+    "a_report": {
+      "path": "REVIEWER_A_OUTPUT\\REVIEWER_A_REPORT.md",
+      "sha256": "F19BB8EAE2EF8F6431F03DE4AE8EE7C6C6118CFAE5F9DE8EEB43C611FB99033B",
+      "expected_sha256": "F19BB8EAE2EF8F6431F03DE4AE8EE7C6C6118CFAE5F9DE8EEB43C611FB99033B",
+      "pin_check": "MATCH"
+    },
+    "a_manifest": {
+      "path": "REVIEWER_A_OUTPUT\\REVIEWER_A_MANIFEST.json",
+      "sha256": "35CC3C8F0598F5186014AA3C5BC1501FD5116F06014F35F405800C277F210BCD",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    },
+    "b_annotations": {
+      "path": "R01_REVIEWER_B_V1\\REVIEWER_B_ANNOTATIONS.json",
+      "sha256": "6465CB5F30052E32F3621A147526620EC82F0C6FE3814D12AD05662F3AAC5011",
+      "expected_sha256": "6465CB5F30052E32F3621A147526620EC82F0C6FE3814D12AD05662F3AAC5011",
+      "pin_check": "MATCH"
+    },
+    "b_report": {
+      "path": "R01_REVIEWER_B_V1\\REVIEWER_B_REPORT.md",
+      "sha256": "90E5A2A3B1F2D5BF5AC8974FDDCD3CBC29A7EBBA1326A523A5D3C0FE3BEF1526",
+      "expected_sha256": "90E5A2A3B1F2D5BF5AC8974FDDCD3CBC29A7EBBA1326A523A5D3C0FE3BEF1526",
+      "pin_check": "MATCH"
+    },
+    "b_manifest": {
+      "path": "R01_REVIEWER_B_V1\\REVIEWER_B_MANIFEST.json",
+      "sha256": "7A45D1763F0A0222F040DC2DCB121F4BF9BF7AED9CD93B5BCA9E7600A202E60C",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    },
+    "pkg_a": {
+      "path": "R01_ANNOTATION_CALIBRATION\\reviewer_a\\calibration_package.json",
+      "sha256": "85A64AB44B7D54B127963079673553B65782E06BAB19E8940D5C556DA729671F",
+      "expected_sha256": "85A64AB44B7D54B127963079673553B65782E06BAB19E8940D5C556DA729671F",
+      "pin_check": "MATCH"
+    },
+    "pkg_b": {
+      "path": "R01_ANNOTATION_CALIBRATION\\reviewer_b\\calibration_package.json",
+      "sha256": "837DC348FEDC3C1E5064F8B08031247E523B897A05030EF77157CE40FF012CFB",
+      "expected_sha256": "837DC348FEDC3C1E5064F8B08031247E523B897A05030EF77157CE40FF012CFB",
+      "pin_check": "MATCH"
+    },
+    "package_manifest": {
+      "path": "R01_ANNOTATION_CALIBRATION\\package_manifest.json",
+      "sha256": "994BE5571EB4C8BE5CF14AB0FBAA8E171BD6EFC9FD62EEBFB0C03653282AA949",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    },
+    "instructions": {
+      "path": "R01_ANNOTATION_CALIBRATION\\ANNOTATION_INSTRUCTIONS.md",
+      "sha256": "A82DEBCC323009296433933906C1414E56043A53E867DBAF7300858E048C309C",
+      "expected_sha256": "A82DEBCC323009296433933906C1414E56043A53E867DBAF7300858E048C309C",
+      "pin_check": "MATCH"
+    },
+    "validator_proposal": {
+      "path": "R01_ANNOTATION_CALIBRATION\\ANNOTATION_VALIDATOR_PROPOSAL.md",
+      "sha256": "9E47BF2C43593984D0A785CF8E98422997DC4994012E821D20055489B85ED7ED",
+      "expected_sha256": "9E47BF2C43593984D0A785CF8E98422997DC4994012E821D20055489B85ED7ED",
+      "pin_check": "MATCH"
+    },
+    "worksheet": {
+      "path": "R01_ANNOTATION_CALIBRATION\\ADJUDICATION_WORKSHEET.md",
+      "sha256": "51EF02B70DBD8443F74ABC83CD0764D36979D3811D1CD7582118B736099FBC00",
+      "expected_sha256": "51EF02B70DBD8443F74ABC83CD0764D36979D3811D1CD7582118B736099FBC00",
+      "pin_check": "MATCH"
+    },
+    "schema": {
+      "path": "R01_ANNOTATION_TOOL_V1\\annotation_schema_v2_1.json",
+      "sha256": "C1AA190D6273B165BC7D81E2D04A9DC51A33DA010AF97BFCDC22C1444531CDBD",
+      "expected_sha256": "C1AA190D6273B165BC7D81E2D04A9DC51A33DA010AF97BFCDC22C1444531CDBD",
+      "pin_check": "MATCH"
+    },
+    "validator": {
+      "path": "R01_ANNOTATION_TOOL_V1\\annotation_validator.py",
+      "sha256": "BEE5376043466C18CD81375F4B0B67843A028BFB997C2A963B7A8A48D2AD2C4E",
+      "expected_sha256": "BEE5376043466C18CD81375F4B0B67843A028BFB997C2A963B7A8A48D2AD2C4E",
+      "pin_check": "MATCH"
+    },
+    "agreement": {
+      "path": "R01_ANNOTATION_TOOL_V1\\agreement.py",
+      "sha256": "D384F833AE8BCC142557C714E66EA6E3DA5980019AD3699CA0B25D886412AEC2",
+      "expected_sha256": "D384F833AE8BCC142557C714E66EA6E3DA5980019AD3699CA0B25D886412AEC2",
+      "pin_check": "MATCH"
+    },
+    "tool_manifest": {
+      "path": "R01_ANNOTATION_TOOL_V1\\tool_manifest.json",
+      "sha256": "10B10AE89676061326188A72F7C3DF88D72134F80AB00C2A2A244AF5C22496AB",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    },
+    "repo_guideline": {
+      "path": "VN-traffic-law\\benchmark\\trafficlaw_qa\\v1\\annotation_guideline.md",
+      "sha256": "012CD61CA051268D5357EC8DA518EDC47785F0B903BFAEC44F2994B7AE66C202",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    },
+    "dataset": {
+      "path": "VN-traffic-law\\benchmark\\trafficlaw_qa\\v1\\draft_synthetic_cases.jsonl",
+      "sha256": "6AE943A9395F36D911270A5B291666AD608D58F562E9AA27DA378D536CDF2F45",
+      "expected_sha256": "6AE943A9395F36D911270A5B291666AD608D58F562E9AA27DA378D536CDF2F45",
+      "pin_check": "MATCH"
+    },
+    "tool_acceptance": {
+      "path": "TRAFFICLAW_R01_ANNOTATION_TOOL_ACCEPTANCE_REPORT.md",
+      "sha256": "6149FF6D24DF5FF569CC8FBD8FD3CF4AE4FD2997C9D4286AE396B89AC4A6A08F",
+      "expected_sha256": "6149FF6D24DF5FF569CC8FBD8FD3CF4AE4FD2997C9D4286AE396B89AC4A6A08F",
+      "pin_check": "MATCH"
+    },
+    "source_evidence": {
+      "path": "TRAFFICLAW_R01_SOURCE_EVIDENCE_AND_ANNOTATION_PREPARATION.md",
+      "sha256": "FE1472A3E1A535F39BAF95FF7607926E321C194978A7CE51252F03FB05FB110C",
+      "expected_sha256": null,
+      "pin_check": "UNPINNED"
+    }
+  },
+  "validation": {
+    "A": {
+      "validate_submission_full_cohort": [],
+      "validate_draft_structure": [],
+      "source_chronology": []
+    },
+    "B": {
+      "validate_submission_full_cohort": [],
+      "validate_draft_structure": [],
+      "source_chronology": []
+    }
+  },
+  "outputs": {
+    "TRAFFICLAW_R01_DUAL_REVIEW_FINAL_REPORT.md": {
+      "path": "E:\\NCKH\\CuocThi2_2026\\TRAFFICLAW_R01_DUAL_REVIEW_FINAL_REPORT.md",
+      "sha256": "B16A7B640BE78645C7A65934CF584551140733D784D151F7BEC46F35A15CA696",
+      "sha256_lf_normalized": "B16A7B640BE78645C7A65934CF584551140733D784D151F7BEC46F35A15CA696",
+      "bytes": 29386,
+      "workspace_line_ending": "LF"
+    },
+    "TRAFFICLAW_R01_REVIEW_COMPARISON.csv": {
+      "path": "E:\\NCKH\\CuocThi2_2026\\TRAFFICLAW_R01_REVIEW_COMPARISON.csv",
+      "sha256": "CD8BB5BFB583047607FE93957B99D7032188CE188303B51F52596852D0BA4B94",
+      "sha256_lf_normalized": "7F599158B71E2B864BC8BB7E2B622CF6EBEC42C755D28BA97F063DA4B8D3A8FE",
+      "bytes": 260407,
+      "workspace_line_ending": "CRLF"
+    },
+    "TRAFFICLAW_R01_ADJUDICATION_CANDIDATES.json": {
+      "path": "E:\\NCKH\\CuocThi2_2026\\TRAFFICLAW_R01_ADJUDICATION_CANDIDATES.json",
+      "sha256": "F604F459E784069DA6975AFE8DDB71D9D7DD76B0FD0646527F64C6F0A991B91F",
+      "sha256_lf_normalized": "F604F459E784069DA6975AFE8DDB71D9D7DD76B0FD0646527F64C6F0A991B91F",
+      "bytes": 413972,
+      "workspace_line_ending": "LF"
+    },
+    "TRAFFICLAW_R01_AGREEMENT_METRICS.json": {
+      "path": "E:\\NCKH\\CuocThi2_2026\\TRAFFICLAW_R01_AGREEMENT_METRICS.json",
+      "sha256": "269381A4F3F05E0182546446F8A1C4C758BA61939F1BD511D606254DB0FE3338",
+      "sha256_lf_normalized": "269381A4F3F05E0182546446F8A1C4C758BA61939F1BD511D606254DB0FE3338",
+      "bytes": 14410,
+      "workspace_line_ending": "LF"
+    }
+  },
+  "note": "Manifest lists hashes of its four sibling artifacts; it does not embed its own hash. Inputs are read-only.",
+  "integrity_rechecked_at": "2026-11-24T23:35:36+07:00"
+}
