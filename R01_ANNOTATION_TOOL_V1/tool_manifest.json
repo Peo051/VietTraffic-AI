@@ -54,7 +54,7 @@
   },
   "tool_file_sha256": {
     "agreement.py": "D384F833AE8BCC142557C714E66EA6E3DA5980019AD3699CA0B25D886412AEC2",
-    "annotation_app.py": "C1E868C4C9503EF6119E609A960D846489A14B17D8E1F5EE3EAED66C14FF60CC",
+    "annotation_app.py": "3C5A29D23F2FCAC165BF198D2001AEE630EB1CFE01EF9D5F8B5556C3B15FB992",
     "annotation_schema_v2_1.json": "C1AA190D6273B165BC7D81E2D04A9DC51A33DA010AF97BFCDC22C1444531CDBD",
     "annotation_validator.py": "BEE5376043466C18CD81375F4B0B67843A028BFB997C2A963B7A8A48D2AD2C4E",
     "README.md": "FD6320752910CF49321E385BD6AC04A8E69CC91B818C597E126972DEA26CE620",
@@ -80,7 +80,7 @@
     "scope": "UI_UX_ONLY",
     "request_reference": "User request attachment d8e7931c-98b8-4ae8-9ba6-0b2e0f8eee6a",
     "approval_event_timestamp": "NOT_CAPTURED_FROM_MESSAGE_METADATA",
-    "workspace_recorded_at_utc": "2026-11-24T15:49:44Z",
+    "workspace_recorded_at_utc": "2026-11-24T15:53:09Z",
     "authorized_files": [
       "annotation_app.py",
       "README.md",

@@ -531,8 +531,8 @@ class AnnotationWindow:
         transcript_scroll = ttk.Scrollbar(transcript_frame, orient="vertical", command=self.transcript.yview)
         transcript_scroll.grid(row=0, column=1, sticky="ns")
         self.transcript.configure(yscrollcommand=transcript_scroll.set)
-        self.transcript.tag_configure("speaker", foreground=PALETTE["navy"], font=("Segoe UI", 10, "bold"))
-        self.transcript.tag_configure("current", foreground=PALETTE["blue"], font=("Segoe UI", 10, "bold"))
+        self.transcript.tag_configure("speaker", foreground=PALETTE["navy"], font=("Segoe UI", 11, "bold"))
+        self.transcript.tag_configure("current", foreground=PALETTE["blue"], font=("Segoe UI", 11, "bold"))
         self.transcript.tag_configure("message", foreground=PALETTE["text"], spacing3=10)
 
         ttk.Label(right, text="Ghi nhận dữ kiện hội thoại", style="Section.TLabel").grid(
@@ -622,7 +622,7 @@ class AnnotationWindow:
             rationale_box,
             height=3,
             wrap="word",
-            font=("Segoe UI", 10),
+            font=("Segoe UI", 11),
             relief="solid",
             borderwidth=1,
         )
@@ -691,7 +691,7 @@ class AnnotationWindow:
         ttk.Label(card, text="Lý do hoặc ghi chú", style="WhiteMuted.TLabel").grid(
             row=5, column=0, columnspan=2, sticky="w", pady=(7, 2)
         )
-        rationale = tk.Text(card, height=2, wrap="word", font=("Segoe UI", 10), relief="solid", borderwidth=1)
+        rationale = tk.Text(card, height=2, wrap="word", font=("Segoe UI", 11), relief="solid", borderwidth=1)
         rationale.grid(row=6, column=0, columnspan=2, sticky="ew")
         if slot == "event_date":
             ttk.Label(card, text="Định dạng ngày: YYYY-MM-DD", style="WhiteMuted.TLabel").grid(
@@ -743,7 +743,7 @@ class AnnotationWindow:
                 exportselection=False,
                 relief="solid",
                 borderwidth=1,
-                font=("Segoe UI", 10),
+                font=("Segoe UI", 11),
             )
             listbox.grid(row=0, column=0, sticky="ew")
             scroll = ttk.Scrollbar(frame, orient="vertical", command=listbox.yview)
@@ -775,7 +775,7 @@ class AnnotationWindow:
             exportselection=False,
             relief="solid",
             borderwidth=1,
-            font=("Segoe UI", 10),
+            font=("Segoe UI", 11),
         )
         for ref in visible_refs:
             listbox.insert(END, ref)
