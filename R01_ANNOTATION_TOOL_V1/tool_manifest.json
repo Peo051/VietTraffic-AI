@@ -54,10 +54,10 @@
   },
   "tool_file_sha256": {
     "agreement.py": "D384F833AE8BCC142557C714E66EA6E3DA5980019AD3699CA0B25D886412AEC2",
-    "annotation_app.py": "3D49350CFBEC2AA3872031895BA2408A946D718EC1EAD2AE8B349C41643E4DA4",
+    "annotation_app.py": "C1E868C4C9503EF6119E609A960D846489A14B17D8E1F5EE3EAED66C14FF60CC",
     "annotation_schema_v2_1.json": "C1AA190D6273B165BC7D81E2D04A9DC51A33DA010AF97BFCDC22C1444531CDBD",
     "annotation_validator.py": "BEE5376043466C18CD81375F4B0B67843A028BFB997C2A963B7A8A48D2AD2C4E",
-    "README.md": "D1494F35A117B21627D8817617586173D2F5CF641CEC867E0BAA76FC984129E6",
+    "README.md": "FD6320752910CF49321E385BD6AC04A8E69CC91B818C597E126972DEA26CE620",
     "test_agreement.py": "AAB54CCA412DBDDB7A54F42E159F4D21A104671AF6902FAAB07FE1E5D3CE8DF6",
     "test_annotation_validator.py": "054B25651C6CAE4D9298FF235A9F054B920606D912A39CE34F77456F06C30715"
   },
@@ -74,5 +74,29 @@
     "PHASE_0_5": "FAIL / NO-GO",
     "PRODUCTION_RELEASE_AUTHORIZATION": "NOT_PROVIDED"
   },
-  "manifest_note": "This manifest records declared approvals and file/input pins; it is not independent evidence of organizational appointment or legal authority. Its own SHA-256 is recorded in the external acceptance report."
+  "manifest_note": "This manifest records declared approvals and file/input pins; it is not independent evidence of organizational appointment or legal authority. Its own SHA-256 is recorded in the external acceptance report.",
+  "ui_localization": {
+    "version": "1.0.0-vi",
+    "scope": "UI_UX_ONLY",
+    "request_reference": "User request attachment d8e7931c-98b8-4ae8-9ba6-0b2e0f8eee6a",
+    "approval_event_timestamp": "NOT_CAPTURED_FROM_MESSAGE_METADATA",
+    "workspace_recorded_at_utc": "2026-11-24T15:49:44Z",
+    "authorized_files": [
+      "annotation_app.py",
+      "README.md",
+      "tool_manifest.json"
+    ],
+    "previous_baseline": {
+      "manifest_sha256": "B7D4B045834647D81E4ECB2C71A56774882C449326CF40D31EAB6734E6570775",
+      "annotation_app.py": "3D49350CFBEC2AA3872031895BA2408A946D718EC1EAD2AE8B349C41643E4DA4",
+      "README.md": "D1494F35A117B21627D8817617586173D2F5CF641CEC867E0BAA76FC984129E6"
+    },
+    "preserved": [
+      "validator and schema",
+      "annotation and agreement semantics",
+      "JSON keys, enum values, and output structure",
+      "calibration packages, dataset, and pinned inputs",
+      "all project gates"
+    ]
+  }
 }
