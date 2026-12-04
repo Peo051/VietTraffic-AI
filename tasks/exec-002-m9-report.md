@@ -49,3 +49,7 @@ No authorized artifact pins or Kaggle credentials/CLI were available. Consequent
 ## Clean-checkout dependency closure
 
 The M9 search adapter imports the existing M7 corpus/tokenizer and M9 bundle/retrieval contracts. The six required Python modules were added unchanged to the nested source commit so a clean archive can collect and run its synthetic tests. Clean archive verification passed Ruff and 43 focused tests. `index_loader.py`/FAISS and runtime CE dependencies are not installed in the release image; readiness remains fail-closed and actual index/model loading stays blocked until the authorized runtime package/artifact contract is completed.
+
+## Final candidate boundary — 2026-12-04
+
+The clean CI snapshot now also runs Mypy against the application/runtime packages and pins backend commit `e92ca34ce4aa985abbf644ffdacfea2594832858`. Mypy, Ruff, and 43 synthetic/API contract tests pass from a clean archive. The final container was started and its local authentication/conversation path was exercised, but M9 readiness correctly remained blocked: no authorized bundle was mounted, no model or index loaded, and chat returned `LEGAL_ANSWER_BLOCKED`. The missing FAISS index loader/runtime dependency and live API search callback remain open integration work; this verification does not constitute real retrieval or inference.

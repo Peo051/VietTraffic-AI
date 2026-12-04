@@ -42,3 +42,9 @@
 
 - [x] Clean-checkout audit found missing M7/M9 test imports; required source modules were included unchanged and clean archive Ruff + 43 focused tests now pass.
 - [ ] Hosted CI remains NOT RUN until both nested and outer candidate commits are available remotely; no push is authorized in this execution.
+
+## EXEC-002 final verification — 2026-12-04
+- [x] Mypy 2.4.1 is pinned in the CI lock and workflow; clean archive type check passes on 11 app/runtime files.
+- [x] Fresh hash-required CI environment install, pip check, scoped Ruff, both lock audits, Node, Compose, and workflow YAML checks pass.
+- [x] Clean outer/backend archive selection passes all 43 focused tests; clean Docker image builds and local non-root container HTTP smoke passes.
+- [ ] 13 original baseline failures, authorized M9 bundle/real inference, M9.5/DECISION-005, citation host allowlisting, runtime measurement, hosted CI, and release authorization remain blocked or not run.

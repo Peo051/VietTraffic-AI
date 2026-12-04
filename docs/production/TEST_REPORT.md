@@ -71,3 +71,21 @@ Baseline was 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors. One mutati
 ## Clean-checkout verification addendum
 
 The scoped Ruff command and the same 43 focused tests were rerun from a temporary `git archive` checkout of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7`, without relying on untracked workspace source. Result: **Ruff PASS; 43 passed**. The outer CI workflow now checks out that exact nested source commit before executing tests and building the container. Remote Actions execution remains NOT RUN because no branch was pushed.
+
+
+## Final CI type-check and container verification — 2026-12-04
+
+| Check | Result |
+|---|---|
+| Fresh Python 3.13 environment, `pip install --require-hashes -r requirements-ci.lock` | **PASS**, exit 0 |
+| `pip check` in fresh CI environment | **PASS**, no broken requirements |
+| Mypy 2.4.1 (`src/neurolex_app src/neurolex_runtime`) | **PASS**, 11 source files, no issues |
+| Scoped Ruff | **PASS** |
+| Focused runtime/API/regression tests from clean archives | **PASS**, 43 passed, 0 failed/errors/skips/xfails/xpasses |
+| Release and CI `pip-audit` locks | **PASS**, no known vulnerabilities |
+| Workflow YAML, Compose config, and frontend Node syntax | **PASS** |
+| Clean archive Docker build | **PASS**, `neurolex:exec002-final-clean`, image ID `sha256:f80ee049ee5d839294ee7a099b36aee5ad65ca8c81d69df221313a3d2646e6b0` |
+| Final image local container HTTP smoke | **PASS** — login 200, create 201, history 1 message, chat 503 `LEGAL_ANSWER_BLOCKED`, logout 204, session after logout 401 |
+| Full pytest / hosted GitHub Actions / real M9 inference / performance | **NOT RUN** |
+
+The outer workflow now pins backend commit `e92ca34ce4aa985abbf644ffdacfea2594832858` and includes Mypy. This remains a local candidate; no push or deployment was performed. The original baseline is still 14 failed / 1,444 passed / 1 skipped / 5 xfailed; one mutation-detection failure was resolved, and 13 baseline failures remain release blockers.

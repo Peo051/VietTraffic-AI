@@ -152,3 +152,20 @@ No exact authorized M9 bundle was available, so no model/index was loaded and no
 ## Reproducible source snapshot
 
 A clean archive of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7` passed the scoped Ruff command and 43 focused tests. The outer workflow now checks out this exact backend commit. The runtime dependencies `src/m7_the_rag/{corpus.py,sparse_bm25.py}` and `src/m9_retrieval/{bundle_contract.py,retrieval.py}` were committed unchanged because the M9 adapter and its synthetic contract tests depend on them. Remote GitHub Actions execution still requires both candidate commits to be available remotely; no push was made.
+
+
+## Final local-candidate handover — 2026-12-04
+
+**COMMAND_ID:** `NEUROLEX-PRODUCTION-EXEC-002`
+**STATUS:** `PARTIAL` — verified local, default-deny candidate; **PRODUCTION_READY: NO**.
+**Implementation branch:** `codex/neurolex-exec-002` in both repositories. Outer base: `1cba84fc516b8168a0e4a2dbbf3a875bf242d194`; nested base: `d06852d4de6fec465df8afca149f5c3a64bb04b4`. Runtime source is at nested commit `e92ca34ce4aa985abbf644ffdacfea2594832858`; the outer workflow pins this commit in `7e51362`.
+
+**Implemented:** hash-pinned local artifact provisioning and gated M9 adapter; API v1 with scrypt authentication, revocable/expiring sessions, SQLite conversations and owner isolation; connected existing frontend for login/history/loading/retry; bounded rate/storage/retention controls; loopback Docker/Compose package; scoped CI with Mypy, Ruff, pytest, pip-audit, JavaScript, Compose, and container build. Candidate file hashes and byte sizes are recorded in `VN-traffic-law/RELEASE_CANDIDATE_EXEC-002.json`.
+
+**Verification:** fresh hash-required CI environment install and `pip check` passed; Mypy passed on 11 files; scoped Ruff passed; 43 focused tests passed from clean source archives; release and CI dependency audits found no known vulnerabilities. The clean archive Docker image built and started locally; HTTP smoke verified login, conversation/history, blocked chat, logout, and session revocation. Full pytest, hosted CI, browser UI interaction, real M9 inference, and performance measurements were not run.
+
+**Baseline:** 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors. Mutation detection is resolved; 13 failures involving quarantine/provenance/frozen benchmark or pilot consistency remain release-critical. No expected legal outcomes or frozen datasets were edited to clear them.
+
+**M9 state:** no authorized exact M9 dataset pins or READY bundle were available; no model/index loaded and no inference ran. The release image lacks the FAISS index loader/runtime dependency and the local API does not wire a live M9 search callback. M9.5, DECISION-005, and citation-host allowlisting remain pending.
+
+**Gates and delivery:** `D2_PUBLIC_ANSWER_GATE=BLOCKED`; `RC00_D2_ANSWER_ENABLED=0`; normal retrieval remains disabled; public/production authorization is absent. `R5_ACCESSED=false`, `LOCKED_TEST_ACCESSED=false`, `GPU_USED=false`, `MODEL_RETRAINED=false`, `INDEX_REBUILT=false`, `PRODUCTION_MODEL_SELECTED=false`. Local URL when started with Compose: `http://127.0.0.1:8780`; restricted deployment URL: `NONE`. Runtime P50/P95 and peak memory: `NOT RUN`. Parent release and rollback materials remain preserved. No remote push, hosted CI execution, or deployment occurred.
