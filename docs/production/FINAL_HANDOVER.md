@@ -164,6 +164,8 @@ A clean archive of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff
 
 **Verification:** fresh hash-required CI environment install and `pip check` passed; Mypy passed on 11 files; scoped Ruff passed; 43 focused tests passed from clean source archives; release and CI dependency audits found no known vulnerabilities. The clean archive Docker image built and started locally; HTTP smoke verified login, conversation/history, blocked chat, logout, and session revocation. Full pytest, hosted CI, browser UI interaction, real M9 inference, and performance measurements were not run.
 
+The candidate verifier passed against **59** committed-file records and **9** source commits, including file byte sizes, SHA-256 values, lock hashes, workflow identity, the default-deny gate, and the preserved parent manifest.
+
 **Baseline:** 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors. Mutation detection is resolved; 13 failures involving quarantine/provenance/frozen benchmark or pilot consistency remain release-critical. No expected legal outcomes or frozen datasets were edited to clear them.
 
 **M9 state:** no authorized exact M9 dataset pins or READY bundle were available; no model/index loaded and no inference ran. The release image lacks the FAISS index loader/runtime dependency and the local API does not wire a live M9 search callback. M9.5, DECISION-005, and citation-host allowlisting remain pending.

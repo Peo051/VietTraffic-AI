@@ -47,4 +47,5 @@
 - [x] Mypy 2.4.1 is pinned in the CI lock and workflow; clean archive type check passes on 11 app/runtime files.
 - [x] Fresh hash-required CI environment install, pip check, scoped Ruff, both lock audits, Node, Compose, and workflow YAML checks pass.
 - [x] Clean outer/backend archive selection passes all 43 focused tests; clean Docker image builds and local non-root container HTTP smoke passes.
+- [x] CI release-artifact verifier passes for 59 committed file records, source commits, locks, workflow identity, and blocked public-answer gates.
 - [ ] 13 original baseline failures, authorized M9 bundle/real inference, M9.5/DECISION-005, citation host allowlisting, runtime measurement, hosted CI, and release authorization remain blocked or not run.

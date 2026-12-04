@@ -75,4 +75,6 @@ The workflow's wheel-build step was removed: the local `pyproject.toml` is an ex
 
 ## Release artifact verification in CI
 
-Added `scripts/verify_release_candidate.py`, a standard-library validator that checks all committed-file SHA-256/byte-size records against both working trees and their recorded source commits, confirms lockfile hashes and workflow/backend commit identities, and asserts the public-answer gate remains blocked. CI runs it before dependency installation. It permits the parent release manifest to be absent from a clean checkout, but verifies its recorded identity when the file is present locally.
+Added `scripts/verify_release_candidate.py`, a standard-library validator that checks all committed-file SHA-256/byte-size records against the committed trees and their recorded source commits, confirms lockfile hashes and workflow/backend commit identities, and asserts the public-answer gate remains blocked. CI runs it before dependency installation. It permits the parent release manifest to be absent from a clean checkout, but verifies its recorded identity when the file is present locally.
+
+Local execution of that validator passed for all **59** ledger entries and **9** source commits. It verified both lock hashes, the workflow/backend commit identities, the blocked public-answer gate, and the unchanged parent manifest. Hashes are read from committed Git snapshots so unrelated dirty files remain outside the candidate.

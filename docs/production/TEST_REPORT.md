@@ -82,6 +82,7 @@ The scoped Ruff command and the same 43 focused tests were rerun from a temporar
 | Mypy 2.4.1 (`src/neurolex_app src/neurolex_runtime`) | **PASS**, 11 source files, no issues |
 | Scoped Ruff | **PASS** |
 | Focused runtime/API/regression tests from clean archives | **PASS**, 43 passed, 0 failed/errors/skips/xfails/xpasses |
+| `python scripts/verify_release_candidate.py` | **PASS**, 59 committed-file hashes/sizes, source commit blobs, both lock hashes, workflow identity, and default-deny gates |
 | Release and CI `pip-audit` locks | **PASS**, no known vulnerabilities |
 | Workflow YAML, Compose config, and frontend Node syntax | **PASS** |
 | Clean archive Docker build | **PASS**, `neurolex:exec002-final-clean`, image ID `sha256:f80ee049ee5d839294ee7a099b36aee5ad65ca8c81d69df221313a3d2646e6b0` |
