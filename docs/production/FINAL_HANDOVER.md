@@ -171,3 +171,32 @@ The candidate verifier passed against **59** committed-file records and **9** so
 **M9 state:** no authorized exact M9 dataset pins or READY bundle were available; no model/index loaded and no inference ran. The release image lacks the FAISS index loader/runtime dependency and the local API does not wire a live M9 search callback. M9.5, DECISION-005, and citation-host allowlisting remain pending.
 
 **Gates and delivery:** `D2_PUBLIC_ANSWER_GATE=BLOCKED`; `RC00_D2_ANSWER_ENABLED=0`; normal retrieval remains disabled; public/production authorization is absent. `R5_ACCESSED=false`, `LOCKED_TEST_ACCESSED=false`, `GPU_USED=false`, `MODEL_RETRAINED=false`, `INDEX_REBUILT=false`, `PRODUCTION_MODEL_SELECTED=false`. Local URL when started with Compose: `http://127.0.0.1:8780`; restricted deployment URL: `NONE`. Runtime P50/P95 and peak memory: `NOT RUN`. Parent release and rollback materials remain preserved. No remote push, hosted CI execution, or deployment occurred.
+
+
+## EXEC-002 final handover reconciliation — 2026-12-04
+
+| Field | Final value |
+|---|---|
+| Command / status | NEUROLEX-PRODUCTION-EXEC-002 / **PARTIAL** |
+| Branches | codex/neurolex-exec-002 in outer and nested repositories |
+| Base commits | Outer 1cba84fc516b8168a0e4a2dbbf3a875bf242d194; nested d06852d4de6fec465df8afca149f5c3a64bb04b4 |
+| Task-owned file delta | 58 added, 2 modified from the bases; 59 committed source-file hash/size records plus the candidate manifest itself |
+| Release candidate | NOT_APPROVED, PARTIAL_LOCAL_ONLY; 59 records and 11 source commits after this handover update; parent release identity preserved |
+| Candidate validation | PASS in the current workspace and clean Git checkout; parent manifest verified in workspace |
+| Baseline tests | 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors; one mutation-detection failure resolved; 13 remain release blockers |
+| Focused final tests | 43 passed; 0 failed, errors, skips, xfails or xpasses |
+| Dependency checks | Hash-required fresh install, pip check, Mypy and scoped Ruff PASS; release and CI lock audits report no known vulnerabilities |
+| API/auth/persistence | API v1, scrypt login, revocable/expiring sessions, SQLite conversations, ownership checks and rate limits implemented |
+| Frontend | Existing frontend connected to API; login, history, loading/retry and blocked model state integrated |
+| M9 provisioning/adapter | Pinned local archive verifier and exact-version Kaggle CLI downloader are implemented; no approved dataset pins or credentials/CLI were available for a real download |
+| Model / index / inference | Not loaded / not loaded / not executed; no live API search callback; synthetic adapter contract tests only |
+| Container | Clean checkout image neurolex:exec002-final-clean, ID sha256:e992c0f6dfaf90e38227747ed4d168b12f6064c21787658456899e2a850927a7; startup HTTP smoke PASS; loopback, UID/GID 10001, readiness 503 without M9 |
+| Application URL | http://127.0.0.1:8780 when Compose is started; not running at handover |
+| Runtime performance | P50, P95, peak memory and concurrency NOT MEASURED |
+| Hosted CI / deployment | Hosted GitHub Actions NOT RUN; no deployment, push or promotion |
+| Public answer / production | BLOCKED / NOT PRODUCTION READY; RC00_D2_ANSWER_ENABLED=0 |
+| R5 / locked tests / GPU / retraining / index rebuild / production model | All false / not accessed / not used |
+
+The committed candidate intentionally excludes the pre-existing uncommitted research diff in VN-traffic-law/src/rules/validator.py; that workspace change was preserved. The final Docker image was smoke-tested and its temporary container and volume were cleaned. Docker Desktop was unavailable during the last status query, so the image could not be re-inspected at that moment. The exact image ID above was recorded from the successful clean build and verified HTTP smoke.
+
+The outer Quality workflow passed equivalent local checks, including workflow YAML, Compose config, Node syntax, Mypy, Ruff, focused pytest and container build. Hosted Actions still require an authorized remote push. No legal outcome, locked test, protected artifact, or frozen hash was changed.
