@@ -60,15 +60,19 @@ Final verification in the hash-locked CI venv: **43 focused tests passed**, Ruff
 
 ## Clean snapshot and CI pin correction
 
-A clean `git archive` check initially failed collection because the M9 search adapter depended on M7/M9 source modules that existed only as untracked workspace files. The six required source modules were committed unchanged in nested commit `0d6dd59af12e34f477c1d007434183468e225ff7`. From that clean archive, scoped Ruff passed and all **43 focused tests passed**. The outer workflow now checks out this exact nested commit before running backend checks.
+A clean `git archive` check initially failed collection because the M9 search adapter depended on M7/M9 source modules that existed only as untracked workspace files. The six required source modules were committed unchanged in nested commit `0d6dd59af12e34f477c1d007434183468e225ff7`. From that clean archive, scoped Ruff passed and all **43 focused tests passed**. At this checkpoint, the outer workflow used an exact source ref; the final workflow below now checks the candidate branch and verifies every candidate-ledger hash and source commit.
 
 The workflow's wheel-build step was removed: the local `pyproject.toml` is an existing untracked workspace file and is not part of the candidate source snapshot. Docker image build is the reproducible packaging check. Hosted Actions were not run because no remote push was authorized.
 
 ## Final type-check and clean-image verification — 2026-12-04
 
-- Added Mypy 2.4.1 to the hash-locked CI requirements and workflow. The nested backend commit is `e92ca34ce4aa985abbf644ffdacfea2594832858`; outer workflow commit `7e51362` pins that exact source revision.
+- Added Mypy 2.4.1 to the hash-locked CI requirements and workflow. Backend source commit `e92ca34ce4aa985abbf644ffdacfea2594832858` is recorded in the candidate; the final workflow checks out the candidate branch and verifies its file hashes and source-commit identities before running checks.
 - Mypy found nullable SQLite `lastrowid`, an inferred loop-variable type conflict, a nullable route UUID, and a cross-encoder callable type mismatch. The focused fixes are in `service.py`, `retrieval_adapter.py`, `server.py`, and `model_loader.py`; no runtime contract or legal outcome changed.
 - Created a fresh Python 3.13 environment and installed `requirements-ci.lock` with `pip install --require-hashes`: **PASS**. `pip check`, Mypy on 11 source files, scoped Ruff, and the six-file focused pytest selection all passed; pytest reported **43 passed**. Release and CI lock audits both reported no known vulnerabilities.
 - Repeated checks from clean outer and nested `git archive` snapshots: workflow YAML, Compose config, Node syntax, Mypy, Ruff, pip check, dependency audits, and 43 focused tests passed.
 - Built the clean snapshot as `neurolex:exec002-final-clean`, image ID `sha256:f80ee049ee5d839294ee7a099b36aee5ad65ca8c81d69df221313a3d2646e6b0`. Started that exact image with non-root UID/GID 10001 and loopback-only publication; container HTTP smoke passed login, conversation creation/history, blocked chat (`503 LEGAL_ANSWER_BLOCKED`), logout, and expired session checks. The smoke-only container and labeled volumes were removed afterward.
 - Hosted GitHub Actions remain **NOT RUN** because no push was authorized. No public or restricted deployment occurred.
+
+## Release artifact verification in CI
+
+Added `scripts/verify_release_candidate.py`, a standard-library validator that checks all committed-file SHA-256/byte-size records against both working trees and their recorded source commits, confirms lockfile hashes and workflow/backend commit identities, and asserts the public-answer gate remains blocked. CI runs it before dependency installation. It permits the parent release manifest to be absent from a clean checkout, but verifies its recorded identity when the file is present locally.

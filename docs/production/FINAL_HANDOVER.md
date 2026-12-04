@@ -151,14 +151,14 @@ No exact authorized M9 bundle was available, so no model/index was loaded and no
 
 ## Reproducible source snapshot
 
-A clean archive of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7` passed the scoped Ruff command and 43 focused tests. The outer workflow now checks out this exact backend commit. The runtime dependencies `src/m7_the_rag/{corpus.py,sparse_bm25.py}` and `src/m9_retrieval/{bundle_contract.py,retrieval.py}` were committed unchanged because the M9 adapter and its synthetic contract tests depend on them. Remote GitHub Actions execution still requires both candidate commits to be available remotely; no push was made.
+A clean archive of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7` passed the scoped Ruff command and 43 focused tests. At that checkpoint the outer workflow checked out an exact backend commit. The final workflow now checks the candidate branch and runs a hash/source-commit verifier before tests/build. The runtime dependencies `src/m7_the_rag/{corpus.py,sparse_bm25.py}` and `src/m9_retrieval/{bundle_contract.py,retrieval.py}` were committed unchanged because the M9 adapter and its synthetic contract tests depend on them. Remote GitHub Actions execution still requires both candidate branches to be available remotely; no push was made.
 
 
 ## Final local-candidate handover — 2026-12-04
 
 **COMMAND_ID:** `NEUROLEX-PRODUCTION-EXEC-002`
 **STATUS:** `PARTIAL` — verified local, default-deny candidate; **PRODUCTION_READY: NO**.
-**Implementation branch:** `codex/neurolex-exec-002` in both repositories. Outer base: `1cba84fc516b8168a0e4a2dbbf3a875bf242d194`; nested base: `d06852d4de6fec465df8afca149f5c3a64bb04b4`. Runtime source is at nested commit `e92ca34ce4aa985abbf644ffdacfea2594832858`; the outer workflow pins this commit in `7e51362`.
+**Implementation branch:** `codex/neurolex-exec-002` in both repositories. Outer base: `1cba84fc516b8168a0e4a2dbbf3a875bf242d194`; nested base: `d06852d4de6fec465df8afca149f5c3a64bb04b4`. Runtime code source is recorded at nested commit `e92ca34ce4aa985abbf644ffdacfea2594832858`; the final workflow checks the candidate branch and verifies the manifest's source hashes before use.
 
 **Implemented:** hash-pinned local artifact provisioning and gated M9 adapter; API v1 with scrypt authentication, revocable/expiring sessions, SQLite conversations and owner isolation; connected existing frontend for login/history/loading/retry; bounded rate/storage/retention controls; loopback Docker/Compose package; scoped CI with Mypy, Ruff, pytest, pip-audit, JavaScript, Compose, and container build. Candidate file hashes and byte sizes are recorded in `VN-traffic-law/RELEASE_CANDIDATE_EXEC-002.json`.
 

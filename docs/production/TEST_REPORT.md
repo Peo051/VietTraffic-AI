@@ -70,7 +70,7 @@ Baseline was 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors. One mutati
 
 ## Clean-checkout verification addendum
 
-The scoped Ruff command and the same 43 focused tests were rerun from a temporary `git archive` checkout of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7`, without relying on untracked workspace source. Result: **Ruff PASS; 43 passed**. The outer CI workflow now checks out that exact nested source commit before executing tests and building the container. Remote Actions execution remains NOT RUN because no branch was pushed.
+The scoped Ruff command and the same 43 focused tests were rerun from a temporary `git archive` checkout of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7`, without relying on untracked workspace source. Result: **Ruff PASS; 43 passed**. At that checkpoint the workflow used an exact nested source ref; the final workflow below checks the candidate branch and verifies the current ledger before executing tests/build. Remote Actions execution remains NOT RUN because no branch was pushed.
 
 
 ## Final CI type-check and container verification — 2026-12-04
@@ -88,4 +88,4 @@ The scoped Ruff command and the same 43 focused tests were rerun from a temporar
 | Final image local container HTTP smoke | **PASS** — login 200, create 201, history 1 message, chat 503 `LEGAL_ANSWER_BLOCKED`, logout 204, session after logout 401 |
 | Full pytest / hosted GitHub Actions / real M9 inference / performance | **NOT RUN** |
 
-The outer workflow now pins backend commit `e92ca34ce4aa985abbf644ffdacfea2594832858` and includes Mypy. This remains a local candidate; no push or deployment was performed. The original baseline is still 14 failed / 1,444 passed / 1 skipped / 5 xfailed; one mutation-detection failure was resolved, and 13 baseline failures remain release blockers.
+The outer workflow includes Mypy and runs `scripts/verify_release_candidate.py`, which checks candidate file hashes/source commits, lock hashes, workflow identity, and default-deny gates. Backend code commit `e92ca34ce4aa985abbf644ffdacfea2594832858` remains recorded in the manifest. This remains a local candidate; no push or deployment was performed. The original baseline is still 14 failed / 1,444 passed / 1 skipped / 5 xfailed; one mutation-detection failure was resolved, and 13 baseline failures remain release blockers.
