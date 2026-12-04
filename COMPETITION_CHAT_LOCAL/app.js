@@ -1,14 +1,14 @@
 "use strict";
 
 /* ==========================================================================
-   NeuroLex Production Frontend — Modular Vanilla ES2022 Architecture
+   NeuroLex Production Frontend — Modular Vanilla ES2022 Architecture (EXEC-002)
    Layers:
      1. State Store (auth, conversations, active, runtime, theme, ui, requests)
      2. Centralized API Client (timeout, abort, error normalization, same-origin)
      3. Validation & Security Guards (citations, controlled L2, M9 local retrieval)
      4. Safe DOM & Markdown Renderers (zero innerHTML)
-     5. Shared UI Components (Toast, ConfirmDialog, EvidenceDrawer, Cards)
-     6. Development-Only Fixture Transport (?fixture=1, disabled by default)
+     5. Shared UI Components (Toast, ConfirmDialog w/ focus trap, EvidenceDrawer, Cards)
+     6. API v1.0.0 & Legacy RC00/M6 Flows (zero shipped fixture/mock transport)
      7. Event Bindings & Bootstrap
    ========================================================================== */
 
@@ -28,7 +28,6 @@ const threads = [];
 let active = null;
 let operatingMode = urlParams.get("mode") === "m6" ? "m6" : "rc1";
 const apiV1 = urlParams.get("api") === "v1";
-const fixtureMode = urlParams.get("fixture") === "1";
 
 const store = {
   auth: {
@@ -729,7 +728,7 @@ function render() {
   const draft = element("message");
   const list = element("messages");
   const sendBtn = element("send");
-  const authBlocked = (apiV1 || fixtureMode) && !store.auth.authenticated;
+  const authBlocked = apiV1 && !store.auth.authenticated;
 
   element("title").textContent = active ? active.title : "Hội thoại mới";
   element("welcome").hidden = authBlocked || !active || active.messages.length > 0 || Boolean(active.loadingHistory);
@@ -749,12 +748,12 @@ function render() {
     sendBtn.disabled = Boolean(active?.sending) || !(active?.draft || "").trim();
   }
 
-  if (apiV1 || fixtureMode) {
+  if (apiV1) {
     element("auth-panel").hidden = store.auth.authenticated;
     element("chat-stage").hidden = !store.auth.authenticated;
     element("new-chat").hidden = !store.auth.authenticated;
     element("logout").hidden = !store.auth.authenticated;
-    element("local-retrieval-toggle").hidden = !store.auth.authenticated || fixtureMode;
+    element("local-retrieval-toggle").hidden = !store.auth.authenticated;
     if (element("session-expired-notice")) {
       element("session-expired-notice").hidden = !store.auth.sessionExpired;
     }
@@ -800,7 +799,7 @@ function render() {
       store.ui.evidenceCitations = [];
       store.ui.evidenceOpen = false;
       render();
-      if ((apiV1 || fixtureMode) && thread.conversationId && !thread.loaded) {
+      if (apiV1 && thread.conversationId && !thread.loaded) {
         void loadApiConversation(thread);
       }
     });
@@ -879,7 +878,7 @@ function startChat() {
   store.ui.evidenceCitations = [];
   store.ui.evidenceOpen = false;
   render();
-  if ((!apiV1 && !fixtureMode) || store.auth.authenticated) {
+  if (!apiV1 || store.auth.authenticated) {
     element("message").focus();
   }
 }
@@ -1030,130 +1029,28 @@ function bindLocalRetrievalPanel() {
 }
 
 /* --------------------------------------------------------------------------
-   6. Development-Only Fixture Mode (?fixture=1, strictly disabled by default)
+   6. API v1.0.0 Flows (Conversations, Chat, Auth, Readiness)
    -------------------------------------------------------------------------- */
 
-const fixtureStore = {
-  conversations: [
-    {
-      id: "11111111-1111-4111-8111-111111111111",
-      title: "Mẫu kiểm thử: Đèn vàng giao lộ",
-      created_at: Math.floor(Date.now() / 1000) - 600,
-      updated_at: Math.floor(Date.now() / 1000) - 300,
-      messages: [
-        { role: "user", message_id: "22222222-2222-4222-8222-222222222221", text: "Tôi đi ô tô tới vạch khi đèn chuyển vàng.", created_at: Math.floor(Date.now() / 1000) - 500 },
-      ],
-    },
-  ],
-};
-
-async function handleFixtureChat(thread) {
-  await new Promise((r) => setTimeout(r, 80));
-  const msg = thread.pending.message.toLowerCase();
-  if (msg.includes("[rate_limit]")) {
-    issue(thread, "Đã gửi quá nhiều yêu cầu (HTTP 429). Hãy chờ một chút rồi thử lại.", true);
+function updateReadinessIndicator(readyRes) {
+  store.runtime.readinessChecks = readyRes?.data?.checks || null;
+  if (!store.auth.authenticated) {
+    connection("Cần đăng nhập", "no");
     return;
   }
-  if (msg.includes("[runtime_503]")) {
-    connection("Runtime chưa sẵn sàng (503)", "no");
-    issue(thread, "Runtime chưa sẵn sàng (HTTP 503). Tin nhắn vẫn có thể được gửi lại.", true);
-    return;
+  const checks = store.runtime.readinessChecks;
+  const publicBlocked = !checks || checks.public_answer !== "ready";
+  if (readyRes?.ok && !publicBlocked) {
+    connection("Đã kết nối · Sẵn sàng", "yes");
+  } else if (readyRes?.ok && publicBlocked) {
+    connection("Runtime sẵn sàng · trả lời đang khóa", "no");
+  } else {
+    connection("Đã đăng nhập · runtime chưa sẵn sàng", "no");
   }
-  if (msg.includes("[timeout]")) {
-    connection("Phản hồi chậm", "no");
-    issue(thread, "Yêu cầu hết thời gian chờ. Bạn có thể gửi lại cùng tin nhắn.", true);
-    return;
-  }
-  if (msg.includes("[expired]")) {
-    handleSessionExpired("Phiên kiểm thử đã hết hạn (HTTP 401). Vui lòng đăng nhập lại.");
-    return;
-  }
-  if (msg.includes("[followup]")) {
-    thread.messages.push({
-      role: "assistant",
-      kind: "followup",
-      label: "Cần bổ sung",
-      timeLabel: formatNowLabel(),
-      text: "Vui lòng bổ sung loại phương tiện và vị trí xe so với vạch dừng tại thời điểm đèn chuyển vàng.",
-    });
-    thread.pending = null;
-    thread.retryable = false;
-    return;
-  }
-  if (msg.includes("[abstain]")) {
-    thread.messages.push({
-      role: "assistant",
-      kind: "abstain",
-      label: "Chưa thể kết luận",
-      timeLabel: formatNowLabel(),
-      text: "Hệ thống chưa đủ căn cứ hoặc câu hỏi nằm ngoài phạm vi văn bản được xác minh để đưa ra kết luận.",
-    });
-    thread.pending = null;
-    thread.retryable = false;
-    return;
-  }
-  if (msg.includes("[answer]")) {
-    const sampleCitation = {
-      document_id: "LAW_36_2024_FIXTURE",
-      provision_id: "LAW_36_2024_ART_11_CL_4_PT_B",
-      version_id: "LAW_36_2024_ART_11_CL_4_PT_B_V1",
-      document_number: "36/2024/QH15",
-      article: "11",
-      clause: "4",
-      point: "b",
-      applicable_date: "2025-01-01",
-      source_url: "https://vbpl.vn/TW/Pages/vbpq-toanvan.aspx?ItemID=168857",
-      page_start: 11,
-      page_end: 12,
-      evidence_sha256: "a".repeat(64),
-      excerpt: "Trích đoạn mô phỏng kiểm thử UI trích dẫn (không dùng thay thế nguồn xác minh thực).",
-    };
-    thread.messages.push({
-      role: "assistant",
-      kind: "answer",
-      label: "Giải thích có trích dẫn (Fixture Mock)",
-      timeLabel: formatNowLabel(),
-      text: "**Phản hồi mô phỏng kiểm thử giao diện**\n- Trình bày Markdown an toàn không dùng HTML thô.\n- Kèm thẻ trích dẫn và bảng căn cứ kiểm chứng.",
-      citations: [sampleCitation],
-    });
-    thread.pending = null;
-    thread.retryable = false;
-    return;
-  }
-  // Default fixture behavior mirrors Codex default-deny LEGAL_ANSWER_BLOCKED
-  thread.messages.push({
-    role: "assistant",
-    kind: "blocked",
-    label: "Cổng trả lời pháp lý đang khóa",
-    timeLabel: formatNowLabel(),
-    text: "Chức năng trả lời pháp lý chưa được phê duyệt. Câu hỏi đã được lưu trong lịch sử hội thoại.",
-  });
-  thread.pending = null;
-  thread.retryable = false;
 }
-
-/* --------------------------------------------------------------------------
-   API v1 Flows (Conversations, Chat, Auth, Readiness)
-   -------------------------------------------------------------------------- */
 
 async function loadApiConversation(thread) {
   if (!thread.conversationId || !store.auth.authenticated) return;
-  if (fixtureMode) {
-    const found = fixtureStore.conversations.find((c) => c.id === thread.conversationId);
-    if (found) {
-      thread.title = found.title;
-      thread.messages = found.messages.map((m) => ({
-        role: m.role,
-        kind: m.role === "user" ? "user" : "blocked",
-        label: m.role === "user" ? "Bạn" : "Hệ thống",
-        text: m.text,
-        timeLabel: formatNowLabel(m.created_at),
-      }));
-      thread.loaded = true;
-      render();
-    }
-    return;
-  }
 
   const reqSeq = ++store.conversations.detailRequestSeq;
   thread.loadingHistory = true;
@@ -1172,6 +1069,11 @@ async function loadApiConversation(thread) {
   thread.loadingHistory = false;
   if (res.status === 401) {
     handleSessionExpired();
+    return;
+  }
+  if (res.status === 403 || res.status === 404 || res.status === 405) {
+    issue(thread, res.errorMessage || "Không tìm thấy hội thoại hoặc không có quyền truy cập.", false);
+    render();
     return;
   }
   if (!res.ok || !res.data) {
@@ -1198,30 +1100,6 @@ async function loadApiConversationList(preferredId = null) {
   store.conversations.loading = true;
   render();
 
-  if (fixtureMode) {
-    store.conversations.loading = false;
-    const mapped = fixtureStore.conversations.map((record) => ({
-      title: record.title,
-      draft: "",
-      messages: [],
-      pending: null,
-      sending: false,
-      loadingHistory: false,
-      retryable: false,
-      closed: false,
-      error: "",
-      state: {},
-      conversationId: record.id,
-      loaded: false,
-    }));
-    threads.splice(0, threads.length, ...mapped);
-    active = threads[0] || null;
-    if (!active) startChat();
-    render();
-    if (active?.conversationId && !active.loaded) await loadApiConversation(active);
-    return;
-  }
-
   const priorActive = active;
   const priorId = preferredId || priorActive?.conversationId || null;
   const previous = new Map(threads.filter((t) => t.conversationId).map((t) => [t.conversationId, t]));
@@ -1238,7 +1116,7 @@ async function loadApiConversationList(preferredId = null) {
     return;
   }
   if (!res.ok || !res.data) {
-    showToast("Không thể tải danh sách hội thoại từ máy chủ.");
+    showToast(res.errorMessage || "Không thể tải danh sách hội thoại từ máy chủ.");
     render();
     return;
   }
@@ -1282,19 +1160,12 @@ async function sendApiV1Pending(thread) {
     issue(thread, "Đăng nhập để tiếp tục gửi tin nhắn.", true);
     return;
   }
-  if (fixtureMode) {
-    if (!thread.conversationId) {
-      thread.conversationId = crypto.randomUUID();
-      thread.loaded = true;
-    }
-    await handleFixtureChat(thread);
-    return;
-  }
 
   if (!thread.conversationId) {
+    const cleanTitle = (thread.title || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Hội thoại mới";
     const created = await ApiClient.request("/api/v1/conversations", {
       method: "POST",
-      body: JSON.stringify({ title: thread.title.slice(0, 80) || "Hội thoại mới" }),
+      body: JSON.stringify({ title: cleanTitle }),
       timeoutMs: 8000,
     });
     if (created.status === 401) {
@@ -1302,8 +1173,13 @@ async function sendApiV1Pending(thread) {
       issue(thread, "Phiên đăng nhập đã hết hạn. Đăng nhập lại để gửi tiếp.", true);
       return;
     }
+    if (created.status === 403) {
+      issue(thread, created.errorMessage || "Yêu cầu bị từ chối do không cùng nguồn gốc với ứng dụng.", false);
+      return;
+    }
     if (created.status === 429) {
-      issue(thread, created.errorMessage || "Đã đạt giới hạn tạo hội thoại. Hãy thử lại sau.", true);
+      const isLimit = created.errorCode === "RESOURCE_LIMIT";
+      issue(thread, created.errorMessage || (isLimit ? "Tài khoản đã đạt giới hạn hội thoại." : "Quá nhiều hội thoại mới. Hãy thử lại sau."), !isLimit);
       return;
     }
     if (!created.ok || !created.data?.id) {
@@ -1355,8 +1231,23 @@ async function sendApiV1Pending(thread) {
     return;
   }
 
+  if (res.status === 403) {
+    issue(thread, res.errorMessage || "Yêu cầu bị từ chối do không cùng nguồn gốc với ứng dụng.", false);
+    return;
+  }
+
+  if (res.status === 404 || res.status === 405) {
+    issue(thread, res.errorMessage || "Không tìm thấy hội thoại hoặc tài nguyên yêu cầu.", false);
+    return;
+  }
+
   if (res.status === 429) {
-    issue(thread, res.errorMessage || "Đã gửi quá nhiều yêu cầu. Hãy chờ một chút rồi thử lại.", true);
+    const isLimit = res.errorCode === "RESOURCE_LIMIT";
+    issue(
+      thread,
+      res.errorMessage || (isLimit ? "Hội thoại đã đạt giới hạn tin nhắn." : "Đã gửi quá nhiều yêu cầu. Hãy chờ một chút rồi thử lại."),
+      !isLimit,
+    );
     return;
   }
 
@@ -1365,7 +1256,11 @@ async function sendApiV1Pending(thread) {
     thread.messages.pop();
     thread.pending = null;
     thread.draft = original;
-    issue(thread, res.errorMessage || "Tin nhắn chưa đúng định dạng. Hãy kiểm tra rồi gửi lại.", false);
+    issue(
+      thread,
+      res.errorMessage || (res.status === 409 ? "Tin nhắn này đã được gửi với nội dung khác." : "Tin nhắn chưa đúng định dạng. Hãy kiểm tra rồi gửi lại."),
+      false,
+    );
     return;
   }
 
@@ -1411,6 +1306,7 @@ async function sendApiV1Pending(thread) {
 function bindAuthUI() {
   const togglePwd = element("toggle-password");
   const pwdInput = element("login-password");
+  const userInput = element("login-username");
   if (togglePwd && pwdInput) {
     togglePwd.addEventListener("click", () => {
       const reveal = pwdInput.type === "password";
@@ -1422,19 +1318,13 @@ function bindAuthUI() {
     });
   }
 
-  element("logout").addEventListener("click", async () => {
-    if (fixtureMode) {
-      store.auth.authenticated = false;
-      store.auth.username = "";
-      store.auth.sessionExpired = false;
-      threads.splice(0, threads.length);
-      active = null;
-      startChat();
-      connection("Fixture · Cần đăng nhập", "no");
-      showToast("Đã đăng xuất phiên kiểm thử.");
-      return;
+  for (const field of [userInput, pwdInput]) {
+    if (field) {
+      field.addEventListener("input", () => field.removeAttribute("aria-invalid"));
     }
+  }
 
+  element("logout").addEventListener("click", async () => {
     const res = await ApiClient.request("/api/v1/auth/logout", {
       method: "POST",
       body: "{}",
@@ -1459,16 +1349,22 @@ function bindAuthUI() {
     event.preventDefault();
     if (store.auth.loginPending) return;
 
-    const username = element("login-username").value.trim();
-    const password = element("login-password").value;
+    const username = userInput.value.trim();
+    const password = pwdInput.value;
     const button = element("login-submit");
     const buttonText = element("login-submit-text");
     const feedback = element("login-feedback");
 
     feedback.hidden = true;
+    userInput.removeAttribute("aria-invalid");
+    pwdInput.removeAttribute("aria-invalid");
+
     if (!username || !password) {
+      if (!username) userInput.setAttribute("aria-invalid", "true");
+      if (!password) pwdInput.setAttribute("aria-invalid", "true");
       feedback.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
       feedback.hidden = false;
+      (!username ? userInput : pwdInput).focus();
       return;
     }
 
@@ -1477,23 +1373,6 @@ function bindAuthUI() {
     if (buttonText) buttonText.textContent = "Đang xác thực…";
 
     try {
-      if (fixtureMode) {
-        await new Promise((r) => setTimeout(r, 80));
-        if (password === "wrong-password") {
-          feedback.textContent = "Tên đăng nhập hoặc mật khẩu không đúng (Fixture).";
-          feedback.hidden = false;
-          return;
-        }
-        store.auth.authenticated = true;
-        store.auth.username = username;
-        store.auth.sessionExpired = false;
-        element("login-form").reset();
-        connection("Fixture · Mock Mode", "yes");
-        await loadApiConversationList();
-        showToast(`Đã đăng nhập chế độ Fixture (${username}).`);
-        return;
-      }
-
       const res = await ApiClient.request("/api/v1/auth/login", {
         method: "POST",
         body: JSON.stringify({ username, password }),
@@ -1507,6 +1386,8 @@ function bindAuthUI() {
       }
 
       if (!res.ok) {
+        userInput.setAttribute("aria-invalid", "true");
+        pwdInput.setAttribute("aria-invalid", "true");
         feedback.textContent = res.status === 429
           ? (res.errorMessage || "Quá nhiều lần đăng nhập. Hãy thử lại sau.")
           : (res.errorMessage || "Tên đăng nhập hoặc mật khẩu không đúng.");
@@ -1518,7 +1399,8 @@ function bindAuthUI() {
       store.auth.username = res.data?.user?.username || username;
       store.auth.sessionExpired = false;
       element("login-form").reset();
-      connection("Đã đăng nhập · trả lời đang khóa", "no");
+      const ready = await ApiClient.request("/health/ready", { timeoutMs: 5000 });
+      updateReadinessIndicator(ready);
       await loadApiConversationList();
       showToast("Đăng nhập thành công.");
     } finally {
@@ -1534,20 +1416,10 @@ async function initializeApiV1() {
   document.querySelector(".mode-switch").hidden = true;
   element("m6-domains-bar").hidden = true;
   element("history-note").textContent = "Lịch sử lưu trên máy chủ theo tài khoản.";
-  element("top-context").textContent = "NeuroLex · API v1 · Mặc định khóa trả lời pháp lý";
+  element("top-context").textContent = "NeuroLex · API v1.0.0 · Mặc định khóa trả lời pháp lý";
   element("welcome-intro").textContent = "NeuroLex Workspace · API v1";
   element("welcome-desc").textContent = "Hội thoại được lưu bảo mật theo tài khoản. Cổng trả lời pháp lý vẫn đang khóa cho đến khi có phê duyệt và runtime đã xác minh.";
   element("scope").textContent = "Câu hỏi được lưu trong lịch sử tài khoản. Chức năng trả lời pháp lý công khai hiện chưa được kích hoạt.";
-
-  if (fixtureMode) {
-    element("fixture-banner").hidden = false;
-    store.auth.authenticated = false;
-    connection("Fixture · Cần đăng nhập", "no");
-    bindAuthUI();
-    render();
-    element("login-username")?.focus();
-    return;
-  }
 
   bindLocalRetrievalPanel();
   bindAuthUI();
@@ -1558,8 +1430,6 @@ async function initializeApiV1() {
     ApiClient.request("/api/v1/auth/session", { timeoutMs: 5000 }),
   ]);
 
-  store.runtime.readinessChecks = ready.data?.checks || null;
-
   if (!live.ok) {
     connection("Backend chưa sẵn sàng", "no");
     render();
@@ -1569,20 +1439,19 @@ async function initializeApiV1() {
   if (session.ok && session.data?.authenticated) {
     store.auth.authenticated = true;
     store.auth.username = session.data.user?.username || "";
-    const statusLabel = ready.ok ? "Đã kết nối · Sẵn sàng" : "Đã đăng nhập · trả lời đang khóa";
-    connection(statusLabel, ready.ok ? "yes" : "no");
+    updateReadinessIndicator(ready);
     render();
     await loadApiConversationList();
   } else {
     store.auth.authenticated = false;
-    connection("Cần đăng nhập", "no");
+    updateReadinessIndicator(ready);
     render();
     element("login-username")?.focus();
   }
 }
 
 /* --------------------------------------------------------------------------
-   Unified Send Flow (API v1 / Fixture / RC00 / M6)
+   Unified Send Flow (API v1.0.0 / RC00 / M6)
    -------------------------------------------------------------------------- */
 
 async function sendPending(thread) {
@@ -1591,7 +1460,7 @@ async function sendPending(thread) {
   thread.error = "";
   render();
   try {
-    if (apiV1 || fixtureMode) {
+    if (apiV1) {
       await sendApiV1Pending(thread);
       return;
     }
@@ -1833,6 +1702,22 @@ if (element("nl-confirm-ok")) {
 }
 
 document.addEventListener("keydown", (event) => {
+  if (activeConfirmResolver && event.key === "Tab") {
+    const dialog = element("nl-confirm-dialog");
+    const focusables = dialog ? Array.from(dialog.querySelectorAll("button:not([disabled])")) : [];
+    if (focusables.length > 0) {
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    return;
+  }
   if (event.key !== "Escape") return;
   if (activeConfirmResolver) {
     closeConfirmDialog(false);
@@ -1887,7 +1772,7 @@ if (element("mode-rc1")) element("mode-rc1").addEventListener("click", () => app
 if (element("mode-m6")) element("mode-m6").addEventListener("click", () => applyOperatingMode("m6"));
 
 startChat();
-if (apiV1 || fixtureMode) {
+if (apiV1) {
   void initializeApiV1();
 } else {
   ApiClient.request("/m6/domains", { timeoutMs: 5000 })

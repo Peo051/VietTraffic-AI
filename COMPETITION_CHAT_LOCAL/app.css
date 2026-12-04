@@ -710,16 +710,6 @@ h1 {
    Banners & M9 Local Retrieval Panel (Codex preserved + Tokenized)
    ========================================================================== */
 
-.nl-fixture-banner {
-  flex-shrink: 0;
-  background: var(--nl-info-bg);
-  border-bottom: 1px solid var(--nl-info-border);
-  color: var(--nl-info-ink);
-  font-size: var(--nl-text-xs);
-  line-height: 1.45;
-  padding: var(--nl-space-2) clamp(16px, 3vw, 32px);
-}
-
 .prototype-banner {
   flex-shrink: 0;
   background: var(--nl-warning-bg);
@@ -1615,16 +1605,37 @@ textarea#message:focus {
   main { height: auto; min-height: 0; }
 
   .topbar {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
     gap: 6px;
     padding: 8px 12px;
+    max-width: 100%;
   }
+  .nl-topbar-left { min-width: 0; max-width: 100%; }
   .context { display: none; }
-  .topbar-actions { justify-content: flex-end; }
-  .prototype-banner,
-  .nl-fixture-banner {
+  .topbar-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .local-retrieval-toggle,
+  .nl-evidence-toggle,
+  .connection {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+  .nl-toast-region {
+    left: 12px;
+    right: 12px;
+    top: 64px;
+  }
+  .nl-toast { max-width: 100%; }
+  .prototype-banner {
     padding: 6px 12px;
     font-size: 0.7rem;
     line-height: 1.35;

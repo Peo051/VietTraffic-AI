@@ -1,0 +1,73 @@
+{
+  "command_id": "NEUROLEX-ANTIGRAVITY-FRONTEND-EXEC-002",
+  "branch": "antigravity/neurolex-frontend-exec002",
+  "base_commit": "a30a47a848ed78727ad08b283e2fa657cf0d803a",
+  "api_contract_version": "1.0.0",
+  "fixture_isolated_from_release": true,
+  "files": {
+    "COMPETITION_CHAT_LOCAL/index.html": {
+      "bytes": 19493,
+      "sha256": "C066EF029CF3F2CBBFE04A52BBE59CE165F47EF9F71C9F94CC2DA5CA6B3E7A3C"
+    },
+    "COMPETITION_CHAT_LOCAL/app.css": {
+      "bytes": 44521,
+      "sha256": "3EBCABCA6A1EFF8F52B8EDB57DCCA8D74873817897C538887921CD5B790CCD95"
+    },
+    "COMPETITION_CHAT_LOCAL/app.js": {
+      "bytes": 70097,
+      "sha256": "AED64C78798CF1364C0E80449FEE17FA44ADF4B4FD5661B86D11E59297182ED1"
+    },
+    "tests/test_neurolex_frontend_e2e.py": {
+      "bytes": 28671,
+      "sha256": "D537DB9F059C19E05C58587C1413F40CCD7AA43FB3618557FF55DDC19D3478E4"
+    },
+    "docs/frontend/FRONTEND_HANDOVER.md": {
+      "bytes": 5436,
+      "sha256": "2FA3B01D53B1E972E7B3DAE255FAF33475B74B6990566E93C7A9A831A4A97234"
+    },
+    "docs/frontend/API_BLOCKERS.md": {
+      "bytes": 2362,
+      "sha256": "9546E94CF7F9D5C7698E32A04F1C18C6555B0B7B4E367E67DC83A276C9D1A6D2"
+    },
+    "docs\\frontend\\screenshots\\01_auth_light_1440.png": {
+      "bytes": 58226,
+      "sha256": "7386C31D122AE3D07D77F5EDF45EBC8A0A9E11A4444B9E1C3322633946F7CB5E"
+    },
+    "docs\\frontend\\screenshots\\02_workspace_light_evidence_1440.png": {
+      "bytes": 114416,
+      "sha256": "68207BC45FE54179B9BCC575123C64A62650DC8E8CB7F02CF938D989A956B4CB"
+    },
+    "docs\\frontend\\screenshots\\03_workspace_dark_1440.png": {
+      "bytes": 97424,
+      "sha256": "0BB8B48472FE3B9B5E2ED0A7A36659DB9A4ED28C04F33E3F2B8E09D959ADBF59"
+    },
+    "docs\\frontend\\screenshots\\04_mobile_360.png": {
+      "bytes": 45602,
+      "sha256": "A0D27A56B031B9B6D67F04B9765734237AECADDB46F1525A1CFB943EE2F8CBF1"
+    },
+    "docs\\frontend\\screenshots\\05_mobile_390.png": {
+      "bytes": 52265,
+      "sha256": "D3F79B7E37403752323B0757C7F78318054345BFEADBC35109F3C565655387CD"
+    },
+    "docs\\frontend\\screenshots\\06_tablet_768.png": {
+      "bytes": 92087,
+      "sha256": "1B7586795F48E0C9511E9B262DD953D3826CE87CFC79467D0AB2DA8C5970B434"
+    },
+    "docs\\frontend\\screenshots\\07_laptop_1024.png": {
+      "bytes": 83614,
+      "sha256": "D6A73A3BF5F16A70F4EC5F64ECDB2622BD01DE59619673F478CD4F897E00FBBC"
+    },
+    "docs\\frontend\\screenshots\\08_desktop_1440.png": {
+      "bytes": 95419,
+      "sha256": "3E385118E722BC7EBC071115F413D9570EC1368F9878EEC43369246EA0F2FAC2"
+    },
+    "docs\\frontend\\screenshots\\09_wide_1920.png": {
+      "bytes": 106905,
+      "sha256": "EB3CB1DD3C99AEF31236DFFA880B81CA2163D032C2DEFF947C0637B91CF7C7C9"
+    },
+    "docs\\frontend\\screenshots\\10_real_api_v1_e2e_1280.png": {
+      "bytes": 66607,
+      "sha256": "8F5DB4541705A8070E8AA5F497FF9CDF2BC26E7FC1072EE28B477534A449A028"
+    }
+  }
+}
