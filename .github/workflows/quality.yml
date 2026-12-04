@@ -67,7 +67,7 @@ jobs:
           src/m7_the_rag/constrained_reasoner.py
           scripts/build_and_run_m6_evaluation.py
           scripts/run_m6_chatbot_e2e.py
-          scripts/verify_release_candidate.py
+          ../scripts/verify_release_candidate.py
           tests/test_exec_002_mutation_detection.py
           tests/test_neurolex_app.py
           tests/test_neurolex_runtime_*.py
