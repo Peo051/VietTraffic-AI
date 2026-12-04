@@ -60,3 +60,6 @@ Kiểm toán workspace TrafficLaw AI, sửa lỗi bảo mật cục bộ có th�
 ## NEUROLEX-PRODUCTION-EXEC-002 completion update
 
 Implementation streams delivered a separate verified-artifact M9 package, a gated API/auth/persistence path, frontend API v1 mode, hash-locked release/CI dependencies, regression detection correction, and a loopback-only container candidate. Final scoped verification passed 43 tests and local HTTP/container smoke. The work stops at **PARTIAL** because exact permitted artifacts, M9.5/DECISION-005 and production-answer authorization are unavailable, and 13 baseline failures remain. The public answer/retrieval gates stay blocked; no cloud target or deployment was selected.
+
+
+Clean-source follow-up: the initial archive test exposed omitted M7/M9 import dependencies. The six unchanged modules required by the M9 adapter/tests were included in nested commit `0d6dd59af12e34f477c1d007434183468e225ff7`; clean archive Ruff and all 43 focused tests then passed. The outer workflow now pins that snapshot. Hosted CI remains pending a separately authorized push.

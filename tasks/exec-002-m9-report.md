@@ -44,3 +44,8 @@ The optional runtime seam is `RuntimeRegistry(bundle_path, pins).readiness()` fo
 Added `m9_search.py` for verified M9-specific unfiltered BM25/dense/RRF search, and strengthened runtime readiness to require the M9 index manifest, READY marker, ordered VID identity, and existing verified index loader. Added a separate revision-pinned local-only BAAI reranker lifecycle. Synthetic contract tests cover ordering, forbidden temporal pre-filtering/backfill, exact identity checks, and resource bounds.
 
 No authorized artifact pins or Kaggle credentials/CLI were available. Consequently index/model readiness remains false; nothing was downloaded, loaded, or inferred, and the local API does not wire a live M9 callback. Focused suite: 43 passed overall; actual M9 inference and performance are **NOT RUN**. M9.5 and DECISION-005 remain pending.
+
+
+## Clean-checkout dependency closure
+
+The M9 search adapter imports the existing M7 corpus/tokenizer and M9 bundle/retrieval contracts. The six required Python modules were added unchanged to the nested source commit so a clean archive can collect and run its synthetic tests. Clean archive verification passed Ruff and 43 focused tests. `index_loader.py`/FAISS and runtime CE dependencies are not installed in the release image; readiness remains fail-closed and actual index/model loading stays blocked until the authorized runtime package/artifact contract is completed.

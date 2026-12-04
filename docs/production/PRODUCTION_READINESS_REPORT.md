@@ -31,3 +31,6 @@ Ngày kiểm tra: 04/12/2026 (Asia/Saigon).
 ## EXEC-002 status update — 2026-12-04
 
 **Delivery: PARTIAL, local candidate only. Production/public release: NO.** Hash-locked release/CI dependencies pass consistency and audit checks; focused tests pass 43/43; the API HTTP E2E and actual Compose startup/session smoke pass. Readiness remains 503 because no verified M9 artifact bundle or production-answer authorization is available. Thirteen of the original fourteen baseline failures remain; the full suite and browser UI interaction were not run. No external deployment URL exists.
+
+
+The backend source snapshot is pinned in the outer workflow and passed a temporary clean-archive test/lint run (43 passed; Ruff passed). Hosted Actions remain unverified because neither repository was pushed. The image build is the reproducible package check; a wheel is not part of the clean source snapshot.

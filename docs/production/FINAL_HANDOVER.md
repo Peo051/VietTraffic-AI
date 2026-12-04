@@ -147,3 +147,8 @@ The pytest fields above report the exact aggregate; no category count is inferre
 Status: **PARTIAL local release candidate; not production ready**. Nested source commit: `86dacda` on `codex/neurolex-exec-002`; previous nested base `d06852d4de6fec465df8afca149f5c3a64bb04b4` is preserved. The candidate adds the gated API/auth/persistence path, M9 provisioning/runtime contracts, lockfiles, focused CI, Compose packaging, and a regression-detection fix. Focused verification: 43 passed; HTTP E2E and container login/history smoke passed; the full suite was not run. The original baseline had 14 failures; mutation-detection is resolved, while 13 failures tied to unresolved quarantine/provenance/frozen-data consistency remain release blockers.
 
 No exact authorized M9 bundle was available, so no model/index was loaded and no inference ran. D2/public ANSWER and normal retrieval remain blocked; M9.5 and production authorization are pending. Browser UI interaction and performance measurements were not run. No push, cloud deployment, R5 access, locked-test access, GPU use, retraining, index rebuild, or production model selection occurred.
+
+
+## Reproducible source snapshot
+
+A clean archive of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7` passed the scoped Ruff command and 43 focused tests. The outer workflow now checks out this exact backend commit. The runtime dependencies `src/m7_the_rag/{corpus.py,sparse_bm25.py}` and `src/m9_retrieval/{bundle_contract.py,retrieval.py}` were committed unchanged because the M9 adapter and its synthetic contract tests depend on them. Remote GitHub Actions execution still requires both candidate commits to be available remotely; no push was made.

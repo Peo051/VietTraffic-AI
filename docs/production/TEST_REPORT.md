@@ -66,3 +66,8 @@ Toàn bộ pytest số liệu được báo chung vì suite không cấu hình t
 | Browser UI interaction / real M9 inference / performance | **NOT RUN** |
 
 Baseline was 1,444 passed, 14 failed, 1 skipped, 5 xfailed, 0 errors. One mutation-detection failure is resolved; 13 failures remain. They involve legal quarantine/provenance expectations and frozen benchmark/gold or pilot hashes, and are release blockers.
+
+
+## Clean-checkout verification addendum
+
+The scoped Ruff command and the same 43 focused tests were rerun from a temporary `git archive` checkout of nested source commit `0d6dd59af12e34f477c1d007434183468e225ff7`, without relying on untracked workspace source. Result: **Ruff PASS; 43 passed**. The outer CI workflow now checks out that exact nested source commit before executing tests and building the container. Remote Actions execution remains NOT RUN because no branch was pushed.

@@ -56,3 +56,10 @@ Readiness vẫn trả 503 cho tới khi có artifact M9 được xác minh và p
 The API/front-end integration and persistence/authentication streams also landed in this execution. Hardening added stable account-wide login throttling, account/conversation storage caps, per-account conversation-creation limits, hourly retention sweeps, fail-closed non-loopback binding, and confirmed logout behavior. Compose uses an explicit loopback-publication marker and HTTP-compatible cookie setting because the local endpoint is plain HTTP.
 
 Final verification in the hash-locked CI venv: **43 focused tests passed**, Ruff passed, release and CI `pip check` passed, and both lock audits passed. HTTP E2E passed. A fresh Docker rebuild and Compose login/conversation smoke passed with host binding `127.0.0.1`, UID/GID `10001:10001`, `/health/live=200`, and expected `/health/ready=503`. The user-facing browser UI interaction and full suite were not run.
+
+
+## Clean snapshot and CI pin correction
+
+A clean `git archive` check initially failed collection because the M9 search adapter depended on M7/M9 source modules that existed only as untracked workspace files. The six required source modules were committed unchanged in nested commit `0d6dd59af12e34f477c1d007434183468e225ff7`. From that clean archive, scoped Ruff passed and all **43 focused tests passed**. The outer workflow now checks out this exact nested commit before running backend checks.
+
+The workflow's wheel-build step was removed: the local `pyproject.toml` is an existing untracked workspace file and is not part of the candidate source snapshot. Docker image build is the reproducible packaging check. Hosted Actions were not run because no remote push was authorized.

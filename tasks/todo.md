@@ -38,3 +38,7 @@
 - [ ] M9.5/DECISION-005, legal provenance/quarantine review, production authorization và public ANSWER approval còn thiếu.
 - [ ] 13 baseline failures, full-suite run, browser UI interaction và performance measurements còn mở.
 - [ ] Không push hoặc deploy; candidate chỉ local và chưa được phê duyệt.
+
+
+- [x] Clean-checkout audit found missing M7/M9 test imports; required source modules were included unchanged and clean archive Ruff + 43 focused tests now pass.
+- [ ] Hosted CI remains NOT RUN until both nested and outer candidate commits are available remotely; no push is authorized in this execution.

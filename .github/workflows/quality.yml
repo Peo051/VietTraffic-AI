@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The backend lives in its own repository. Pin its candidate source commit
+      # so this release package builds and tests the same snapshot as the manifest.
+      - name: Checkout nested backend source
+        uses: actions/checkout@v4
+        with:
+          repository: Peo051/VN-traffic-law
+          ref: 0d6dd59af12e34f477c1d007434183468e225ff7
+          path: VN-traffic-law
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -60,10 +70,6 @@ jobs:
       - name: Audit CI and test dependencies
         working-directory: VN-traffic-law
         run: pip-audit -r requirements-ci.lock
-
-      - name: Build wheel
-        working-directory: VN-traffic-law
-        run: python -m build --wheel --no-isolation --outdir "${RUNNER_TEMP}/wheels"
 
       - name: Check frontend JavaScript syntax
         run: node --check COMPETITION_CHAT_LOCAL/app.js
