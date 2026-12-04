@@ -1,40 +1,58 @@
-# FRONTEND_HANDOVER — NEUROLEX-ANTIGRAVITY-FRONTEND-EXEC-002
+# NeuroLex React Frontend Handover (EXEC-003)
 
-- **Ngày**: 05/12/2026
-- **Agent**: Antigravity (Frontend Engineering Agent)
-- **Repository**: `TRAFFICLAW-AI` (đồng bộ hợp đồng API v1.0.0 từ `codex/neurolex-backend-exec004` commit `e3d0f15`)
-- **Worktree cách ly**: `E:\NCKH\CuocThi2_2026_wt_fe_exec002`
-- **Branch**: `antigravity/neurolex-frontend-exec002` (tách từ `antigravity/neurolex-frontend-exec001` tại `a30a47a`, giữ nguyên `b740d5993f546117c8e27082a152a1d889176152`)
-- **Hard limits compliance**: Không sửa Backend/legal engine/DB/auth/M9 artifacts/Docker/CI; không kích hoạt public `ANSWER`; không đẩy/merge `main`.
+- **Ngày:** 2026-12-05
+- **Branch:** `antigravity/neurolex-react-exec003`
+- **Baseline:** `4cf746c78ad4b964d99155107ffb45ffd53d2136`
+- **Rollback baseline được bảo toàn:** `COMPETITION_CHAT_LOCAL/` (không chỉnh sửa)
+- **API Contract mục tiêu:** Codex API v1.0.0 (`OPENAPI.yaml`, `ERROR_CODES.md`, `API_CONTRACT.md`)
 
----
+## 1. Kiến trúc & Công nghệ
 
-## 1. Các thay đổi trọng tâm trong EXEC-002
+- **Framework:** React `19.3.1` + TypeScript `5.9.3` (`strict: true`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`)
+- **Build tool:** Vite `6.4.6`
+- **State Management:** Zustand `5.1.0` (client UI, auth epoch, runtime status, per-conversation draft/error state) + TanStack Query `5.108.4` (server cache gắn khóa danh tính `username` + `authEpoch`)
+- **Runtime Validation:** Zod `3.25.76` (`.strict()` cho toàn bộ payload API v1.0.0)
+- **Icons & Safe Markdown:** `lucide-react`, `react-markdown` (không dùng `rehype-raw`, không dùng `dangerouslySetInnerHTML`)
 
-1. **Cách ly hoàn toàn Fixture Mode khỏi bản Release (P0)**:
-   - Loại bỏ triệt để toàn bộ `fixtureMode`, `fixtureStore`, `handleFixtureChat`, `LAW_36_2024_FIXTURE`, và `#fixture-banner` khỏi 3 tệp phát hành (`COMPETITION_CHAT_LOCAL/index.html`, `app.css`, `app.js`).
-   - Người dùng thông thường truy cập `/?api=v1&fixture=1` trong bản phát hành **không thể** kích hoạt chế độ mock hay vượt qua xác thực; mọi yêu cầu đều chạy trực tiếp tới Backend thật.
-   - Các kiểm thử Fixture UI được tách hoàn toàn ra ngoài (`tests/test_neurolex_frontend_e2e.py`) bằng cơ chế Playwright route interception, không để lại một dòng code mock nào trong bản release.
-   - Bổ sung kiểm thử phủ định (`test_00_release_fixture_isolation_negative`) xác minh tĩnh (không có marker fixture trong source release) và xác minh động (`/?api=v1&fixture=1` bị Backend từ chối `401 INVALID_CREDENTIALS`).
+## 2. Đề xuất tích hợp với Codex Backend (Zero Backend Change)
 
-2. **Đồng bộ Hợp đồng API v1.0.0 (Codex `codex/neurolex-backend-exec004`)**:
-   - Phân tách chính xác `GET /health/live` (chỉ kiểm tra tiến trình sống) và `GET /health/ready` (`checks.database`, `checks.m9_artifacts`, `checks.public_answer`): không bao giờ hiển thị trạng thái sẵn sàng suy luận pháp lý khi `/health/ready` trả `503` hoặc `checks.public_answer !== "ready"`.
-   - Chuẩn hóa xử lý đủ bộ mã lỗi `ERROR_CODES.md` v1.0.0: `400 INVALID_REQUEST`, `401 AUTH_REQUIRED`, `401 INVALID_CREDENTIALS`, `403 ORIGIN_REJECTED`, `404/405 NOT_FOUND`, `409 MESSAGE_CONFLICT`, phân biệt `429 RATE_LIMITED` (có thể thử lại sau) và `429 RESOURCE_LIMIT` (chạm trần 100 hội thoại / 200 tin nhắn, không retry mù quáng), `503 LEGAL_ANSWER_BLOCKED`, `503 RUNTIME_UNAVAILABLE`, `503 SERVICE_UNAVAILABLE`, `504`, timeout và lỗi mạng.
-   - Chuẩn hóa khoảng trắng tiêu đề hội thoại (`1..80` ký tự) đúng theo `API_CONTRACT.md` v1.0.0.
+`frontend/vite.config.ts` cấu hình build xác định (deterministic) chỉ xuất **3 tệp tĩnh chuẩn** khớp 100% với `_ASSETS` whitelist và CSP nghiêm ngặt hiện hành của `VN-traffic-law/src/neurolex_app/server.py`:
 
-3. **Củng cố Bảo mật, Accessibility & Responsive `360px`**:
-   - Bổ sung `Tab`/`Shift+Tab` focus trapping trong `#nl-confirm-dialog` và `aria-invalid` cho trường đăng nhập.
-   - Khắc phục tràn ngang tại viewport `360px` khi thanh topbar hiển thị đồng thời nút M9 local retrieval, nút Căn cứ và nhãn trạng thái dài.
-   - Kiểm chứng chống DOM XSS trên cả tin nhắn người dùng (`<img onerror>`, `<em>`) lẫn Markdown phản hồi (`<script>`), và từ chối citation giả mạo (`javascript:` URL).
+| Tệp trong `frontend/dist/` | Route Backend | Dung lượng |
+|---|---|---|
+| `dist/index.html` | `/`, `/index.html` | 457 bytes |
+| `dist/app.css` | `/app.css` | 22,685 bytes |
+| `dist/app.js` | `/app.js` | 371,659 bytes |
+| `dist/.vite/manifest.json` | *(build metadata, không cần serve)* | 181 bytes |
 
----
+### Cách phục vụ production build qua `server.py`
+Chỉ cần trỏ biến môi trường `NEUROLEX_FRONTEND_DIR` tới `frontend/dist` (hoặc truyền `frontend_dir=Path("frontend/dist")` vào `ApiApplication`). Đã xác minh trực tiếp qua bộ E2E Playwright (`tests/test_neurolex_react_e2e.py`) chạy trên `ApiApplication` thật với CSP `script-src 'self'; style-src 'self'`.
 
-## 2. Bằng chứng kiểm thử thực tế (EXEC-002)
+## 3. Hướng dẫn phát triển & Kiểm thử
 
-- **Cú pháp JS**: `node --check COMPETITION_CHAT_LOCAL/app.js` → `PASS` (exit 0).
-- **Playwright EXEC-002 Suite (`python tests/test_neurolex_frontend_e2e.py`)**: **3/3 PASS** (`29.58s`, 0 page errors):
-  1. `test_00_release_fixture_isolation_negative`: `PASS` — xác minh `?fixture=1` không thể bật ở bản release.
-  2. `test_01_out_of_band_fixture_ui_security_a11y_and_viewports`: `PASS` — kiểm thử tách biệt ngoài release cho `ASK_FOLLOWUP`, `ABSTAIN`, `LEGAL_ANSWER_BLOCKED`, `ANSWER` + Evidence Drawer, DOM XSS, malformed citation rejection, `403`/`429 RATE_LIMITED`/`429 RESOURCE_LIMIT`/`503`/`401`, kiểm tra cấu trúc DOM A11y (`lang="vi"`, landmarks, labels, aria-labels, tabindex), Light/Dark Mode và 0 tràn ngang trên đủ 6 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`, `1920px`). *(Lưu ý: đây là kiểm thử UI với route mock, không phải real AI inference.)*
-  3. `test_02_actual_api_v1_integration_and_e2e`: `PASS` — chạy trực tiếp với server thật `VN-traffic-law/src/neurolex_app/server.py` + SQLite + scrypt (`/health/live` 200, `/health/ready` 503, login 401/200, tạo 2 hội thoại, gửi tin nhắn 503 `LEGAL_ANSWER_BLOCKED`, reload khôi phục lịch sử SQLite, thu hồi phiên thật trong SQLite → 401 session expired, logout 204, tắt backend → offline error + retry).
-- **RC00 Compatibility Smoke (`smoke.py --browser`)**: `PASS` (exit 0) chạy trực tiếp trên mã Frontend EXEC-002 với môi trường loopback sạch (`HTTP_PROXY=""`, `NO_PROXY="127.0.0.1,localhost"`): qua toàn bộ HTTP checks, Edge desktop/mobile, multi-turn, unavailable, retry, stale session, timeout 504 và synthetic citation XSS rejection.
-- **Accessibility tool note**: Đã thực thi kiểm tra cấu trúc DOM A11y tự động + bàn phím (`Tab`, `Enter`, `Shift+Enter`, `Escape`, focus trap) + `prefers-reduced-motion`; chưa chạy `axe-core` CLI ngoài mạng trong phiên này nên không tuyên bố đạt chứng nhận WCAG 2.2 AA toàn phần.
+```powershell
+cd frontend
+npm ci
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Dev server same-origin proxy (mặc định proxy `/api` và `/health` tới `http://127.0.0.1:8780`, có thể đổi bằng `VITE_DEV_PROXY_TARGET`):
+
+```powershell
+npm run dev
+```
+
+Chạy kiểm thử E2E thật kèm chụp 11 ảnh minh chứng:
+
+```powershell
+python tests/test_neurolex_react_e2e.py
+```
+
+## 4. Ràng buộc bảo mật & Lưu trữ phía Client
+
+- Chỉ lưu duy nhất khóa `localStorage["neurolex_theme"]` (`light` | `dark`).
+- Không lưu mật khẩu, session token, hay nội dung hội thoại nhạy cảm trong `localStorage`/`sessionStorage`.
+- Không có bất kỳ đường dẫn `?fixture=1` hay nút diagnostic `/api/v1/local/retrieval` nào trong bản build production.

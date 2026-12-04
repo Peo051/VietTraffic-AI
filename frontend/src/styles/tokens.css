@@ -1,0 +1,138 @@
+/* NeuroLex Design System Tokens — Light & Dark Mode
+ * Palette: Deep Navy + Vibrant Blue + Clean White + Neutral Gray
+ * Typography: Vietnamese-first sans-serif stack
+ */
+
+:root {
+  --font-sans: "Be Vietnam Pro", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Brand */
+  --brand-navy: #0f172a;
+  --brand-navy-mid: #1e3a8a;
+  --brand-blue: #2563eb;
+  --brand-blue-hover: #1d4ed8;
+  --brand-blue-soft: #eff6ff;
+  --brand-blue-border: #bfdbfe;
+
+  /* Surfaces (Light) */
+  --bg-app: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-sidebar: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f1f5f9;
+  --bg-active: #e2e8f0;
+  --bg-user-bubble: #eff6ff;
+  --bg-backdrop: rgba(15, 23, 42, 0.48);
+
+  /* Text (Light — WCAG AA >= 4.5:1) */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-on-brand: #ffffff;
+
+  /* Borders */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #2563eb;
+
+  /* Semantic Status */
+  --status-info-bg: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-text: #1e40af;
+
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fcd34d;
+  --status-warn-text: #92400e;
+
+  --status-error-bg: #fef2f2;
+  --status-error-border: #fecaca;
+  --status-error-text: #991b1b;
+
+  --status-success-bg: #f0fdf4;
+  --status-success-border: #bbf7d0;
+  --status-success-text: #166534;
+
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+  --status-neutral-text: #334155;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
+
+  /* Layout */
+  --sidebar-width: 276px;
+  --header-height: 56px;
+  --chat-max-width: 820px;
+  --drawer-width: 380px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+}
+
+[data-theme="dark"] {
+  --brand-navy: #e2e8f0;
+  --brand-navy-mid: #93c5fd;
+  --brand-blue: #3b82f6;
+  --brand-blue-hover: #60a5fa;
+  --brand-blue-soft: rgba(59, 130, 246, 0.16);
+  --brand-blue-border: rgba(96, 165, 250, 0.35);
+
+  --bg-app: #0b1120;
+  --bg-subtle: #111827;
+  --bg-sidebar: #0f172a;
+  --bg-elevated: #162033;
+  --bg-input: #111827;
+  --bg-hover: #1e293b;
+  --bg-active: #273549;
+  --bg-user-bubble: #172554;
+  --bg-backdrop: rgba(2, 6, 23, 0.72);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-brand: #ffffff;
+
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+  --border-focus: #60a5fa;
+
+  --status-info-bg: rgba(30, 64, 175, 0.24);
+  --status-info-border: rgba(96, 165, 250, 0.4);
+  --status-info-text: #bfdbfe;
+
+  --status-warn-bg: rgba(146, 64, 14, 0.26);
+  --status-warn-border: rgba(251, 191, 36, 0.42);
+  --status-warn-text: #fde68a;
+
+  --status-error-bg: rgba(153, 27, 27, 0.28);
+  --status-error-border: rgba(248, 113, 113, 0.44);
+  --status-error-text: #fecaca;
+
+  --status-success-bg: rgba(22, 101, 52, 0.28);
+  --status-success-border: rgba(74, 222, 128, 0.4);
+  --status-success-text: #bbf7d0;
+
+  --status-neutral-bg: #1e293b;
+  --status-neutral-border: #334155;
+  --status-neutral-text: #e2e8f0;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.65);
+}

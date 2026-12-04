@@ -1,26 +1,21 @@
-# API_BLOCKERS — NEUROLEX-ANTIGRAVITY-FRONTEND-EXEC-002
+# NeuroLex Frontend API Blockers & Contract Notes (EXEC-003)
 
-Cập nhật sau khi đồng bộ với hợp đồng API v1.0.0 của Codex trên nhánh `codex/neurolex-backend-exec004` (`docs/production/API_CONTRACT.md`, `API_CHANGELOG.md`, `API_EXAMPLES.json`, `ERROR_CODES.md`, `FRONTEND_HANDOVER.md`).
+- **Ngày:** 2026-12-05
+- **API Contract đối chiếu:** Codex API v1.0.0 (`codex/neurolex-backend-exec004`)
 
----
+## 1. Các trạng thái hợp đồng dự kiến (Không phải lỗi Frontend)
 
-## Đã được Codex giải quyết kể từ EXEC-001
-- **Hợp đồng API v1.0.0 chuẩn hóa**: Codex đã bàn giao đầy đủ `API_CONTRACT.md`, `API_CHANGELOG.md`, `API_EXAMPLES.json`, `ERROR_CODES.md`, `FRONTEND_HANDOVER.md`, `OPENAPI.yaml` trên nhánh `codex/neurolex-backend-exec004`. Frontend EXEC-002 đã đồng bộ hoàn toàn theo bộ mã lỗi và ngữ nghĩa readiness v1.0.0.
-- **RC00 Smoke**: Không còn là blocker; khi xóa biến proxy môi trường (`HTTP_PROXY=""`, `NO_PROXY="127.0.0.1,localhost"`), `COMPETITION_CHAT_LOCAL/smoke.py --browser` PASS 100% trên cả EXEC-001 và EXEC-002.
+1. **`POST /api/v1/chat` trả HTTP `503 LEGAL_ANSWER_BLOCKED`**
+   - **Hành vi thực tế:** Backend lưu câu hỏi người dùng vào SQLite, sau đó trả HTTP `503` với `error.code = "LEGAL_ANSWER_BLOCKED"` vì `PUBLIC_ANSWER_ENABLED = False` (`M9.5=CLOSED`, `PUBLIC_ANSWER=BLOCKED`, `PRODUCTION_APPROVAL=NOT_GRANTED`).
+   - **Cách Frontend xử lý:** Xác nhận câu hỏi đã được lưu, đồng bộ lại lịch sử hội thoại, hiển thị thẻ `BlockedCard` giải thích trung thực và **không** tự động retry hay xem là tin nhắn chưa gửi.
 
----
+2. **Chưa có hợp đồng phát hành công khai cho `ANSWER`, `ASK_FOLLOWUP`, `ABSTAIN` và `citations` trên `POST /api/v1/chat`**
+   - **Cách Frontend xử lý:** Bảo vệ fail-closed (`PROD-FE-007`) — mọi phản hồi HTTP 2xx ngoài hợp đồng khi `runtime.publicAnswer !== "ready"` đều bị chặn hiển thị. Các component `AssistantMessage`, `FollowUpCard`, `AbstainCard`, `CitationCard`, `EvidenceDrawer` được xây dựng sẵn và kiểm thử cô lập bằng Vitest để sẵn sàng khi Codex phát hành API v1.1+/v2.
 
-## Blockers / Giới hạn API còn mở (thuộc phạm vi Backend / Owner)
+3. **`POST /api/v1/local/retrieval` là route chẩn đoán có điều kiện**
+   - **Cách Frontend xử lý:** Không expose trên giao diện production (`PROD-FE-005`). Schema `LocalRetrievalResponseSchema` (bắt buộc `result.pipeline`) chỉ được giữ trong lớp schema phục vụ kiểm thử hợp đồng.
 
-1. **`POST /api/v1/chat` trả `503 LEGAL_ANSWER_BLOCKED` & `/health/ready` trả `503` (`M9_RUNTIME_PINS_REQUIRED`)**:
-   - **Priority**: P0 (Gate an toàn có chủ đích: `public_answer=blocked`, `M9.6=NOT_AUTHORIZED`).
-   - **Tác động kiểm thử**: Các kịch bản phụ thuộc AI inference thực (`ASK_FOLLOWUP`, `ABSTAIN`, `ANSWER` từ M9 runtime thật) trên `/api/v1/chat` ở trạng thái `NOT RUN` cho đến khi Backend có artifact pins đã xác minh và cổng phê duyệt. Frontend đã sẵn sàng render an toàn khi Backend bật.
+## 2. Blocker tích hợp hiện tại
 
-2. **Chưa có endpoint đổi tên (`PATCH /api/v1/conversations/{id}`) hoặc xóa (`DELETE /api/v1/conversations/{id}`)**:
-   - **Priority**: P2 (được xác nhận rõ trong `API_CONTRACT.md` v1.0.0 là chưa hỗ trợ; Frontend tiếp tục không hiển thị nút giả).
-
-3. **Chưa có endpoint đăng ký (`POST /api/v1/auth/register`) hoặc đặt lại mật khẩu**:
-   - **Priority**: P2 (tạo tài khoản là thao tác backend-only theo `API_CONTRACT.md` v1.0.0; Frontend chỉ cung cấp Login/Logout).
-
-4. **Whitelist tài nguyên tĩnh `_ASSETS` cố định 3 tệp (`/index.html`, `/app.css`, `/app.js`)**:
-   - **Priority**: P2 (Frontend giữ nguyên cấu trúc 3 tệp tĩnh chuẩn hóa, không cần sửa Backend trong giai đoạn hiện tại).
+- **Không có blocker kỹ thuật nào chặn việc tích hợp `frontend/dist/` với `VN-traffic-law/src/neurolex_app/server.py`.**
+- Khi chủ dự án và Codex sẵn sàng chuyển mặc định từ `COMPETITION_CHAT_LOCAL/` sang `frontend/dist/`, Codex chỉ cần cập nhật đường dẫn `frontend_dir` mặc định hoặc cấu hình `NEUROLEX_FRONTEND_DIR`.

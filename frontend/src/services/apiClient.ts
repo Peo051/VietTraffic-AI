@@ -1,0 +1,298 @@
+import { z } from "zod";
+import {
+  AuthenticatedUserSchema,
+  ConversationDetailSchema,
+  ConversationListSchema,
+  ErrorResponseSchema,
+  LiveStatusSchema,
+  ReadinessSchema,
+  type AuthenticatedUser,
+  type ConversationDetail,
+  type ConversationSummary,
+  type LiveStatus,
+  type Readiness,
+} from "../schemas/api";
+
+export interface HttpResponse<T> {
+  ok: boolean;
+  status: number;
+  data: T | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  aborted: boolean;
+  timedOut: boolean;
+  malformed: boolean;
+}
+
+interface RequestOptions {
+  method?: "GET" | "POST";
+  body?: unknown;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+async function rawRequest<T>(
+  path: string,
+  schema: z.ZodType<T> | null,
+  options: RequestOptions = {},
+): Promise<HttpResponse<T>> {
+  const timeoutMs = options.timeoutMs ?? 8000;
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort(new DOMException("Timeout", "TimeoutError"));
+  }, timeoutMs);
+
+  const onExternalAbort = () => {
+    controller.abort(options.signal?.reason ?? new DOMException("Aborted", "AbortError"));
+  };
+
+  if (options.signal) {
+    if (options.signal.aborted) {
+      window.clearTimeout(timer);
+      return {
+        ok: false,
+        status: 0,
+        data: null,
+        errorCode: "ABORTED",
+        errorMessage: null,
+        aborted: true,
+        timedOut: false,
+        malformed: false,
+      };
+    }
+    options.signal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+
+  try {
+    const headers: Record<string, string> = {};
+    let serializedBody: string | undefined;
+    if (options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      serializedBody = JSON.stringify(options.body);
+    }
+
+    const response = await fetch(path, {
+      method: options.method ?? "GET",
+      credentials: "same-origin",
+      headers,
+      body: serializedBody,
+      signal: controller.signal,
+    });
+
+    if (response.status === 204) {
+      return {
+        ok: true,
+        status: 204,
+        data: null,
+        errorCode: null,
+        errorMessage: null,
+        aborted: false,
+        timedOut: false,
+        malformed: false,
+      };
+    }
+
+    let jsonBody: unknown = null;
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+      try {
+        jsonBody = await response.json();
+      } catch {
+        jsonBody = null;
+      }
+    }
+
+    if (!response.ok) {
+      const parsedError = ErrorResponseSchema.safeParse(jsonBody);
+      // Readiness 503 returns Readiness payload instead of ErrorResponse
+      if (schema && path === "/health/ready") {
+        const parsedReady = schema.safeParse(jsonBody);
+        if (parsedReady.success) {
+          return {
+            ok: false,
+            status: response.status,
+            data: parsedReady.data,
+            errorCode: null,
+            errorMessage: null,
+            aborted: false,
+            timedOut: false,
+            malformed: false,
+          };
+        }
+        return {
+          ok: false,
+          status: response.status,
+          data: null,
+          errorCode: "MALFORMED_RESPONSE",
+          errorMessage: "Phản hồi trạng thái readiness không đúng hợp đồng.",
+          aborted: false,
+          timedOut: false,
+          malformed: true,
+        };
+      }
+      return {
+        ok: false,
+        status: response.status,
+        data: null,
+        errorCode: parsedError.success ? parsedError.data.error.code : null,
+        errorMessage: parsedError.success ? parsedError.data.error.message : null,
+        aborted: false,
+        timedOut: false,
+        malformed: !parsedError.success && jsonBody !== null,
+      };
+    }
+
+    if (!schema) {
+      return {
+        ok: true,
+        status: response.status,
+        data: jsonBody as T,
+        errorCode: null,
+        errorMessage: null,
+        aborted: false,
+        timedOut: false,
+        malformed: false,
+      };
+    }
+
+    const validated = schema.safeParse(jsonBody);
+    if (!validated.success) {
+      return {
+        ok: false,
+        status: response.status,
+        data: null,
+        errorCode: "MALFORMED_RESPONSE",
+        errorMessage: "Phản hồi máy chủ không khớp hợp đồng API v1.0.0.",
+        aborted: false,
+        timedOut: false,
+        malformed: true,
+      };
+    }
+
+    return {
+      ok: true,
+      status: response.status,
+      data: validated.data,
+      errorCode: null,
+      errorMessage: null,
+      aborted: false,
+      timedOut: false,
+      malformed: false,
+    };
+  } catch {
+    const aborted = !timedOut && Boolean(options.signal?.aborted);
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      errorCode: timedOut ? "TIMEOUT" : aborted ? "ABORTED" : "NETWORK_ERROR",
+      errorMessage: timedOut
+        ? "Yêu cầu hết thời gian chờ. Bạn có thể thử lại."
+        : aborted
+          ? null
+          : "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối và thử lại.",
+      aborted,
+      timedOut,
+      malformed: false,
+    };
+  } finally {
+    window.clearTimeout(timer);
+    options.signal?.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+export const apiClient = {
+  getHealthLive(signal?: AbortSignal): Promise<HttpResponse<LiveStatus>> {
+    return rawRequest("/health/live", LiveStatusSchema, { signal, timeoutMs: 5000 });
+  },
+
+  getHealthReady(signal?: AbortSignal): Promise<HttpResponse<Readiness>> {
+    return rawRequest("/health/ready", ReadinessSchema, { signal, timeoutMs: 5000 });
+  },
+
+  getSession(signal?: AbortSignal): Promise<HttpResponse<AuthenticatedUser>> {
+    return rawRequest("/api/v1/auth/session", AuthenticatedUserSchema, { signal, timeoutMs: 6000 });
+  },
+
+  login(username: string, password: string, signal?: AbortSignal): Promise<HttpResponse<AuthenticatedUser>> {
+    return rawRequest("/api/v1/auth/login", AuthenticatedUserSchema, {
+      method: "POST",
+      body: { username, password },
+      signal,
+      timeoutMs: 8000,
+    });
+  },
+
+  logout(signal?: AbortSignal): Promise<HttpResponse<null>> {
+    return rawRequest("/api/v1/auth/logout", null, {
+      method: "POST",
+      body: {},
+      signal,
+      timeoutMs: 8000,
+    });
+  },
+
+  async listConversations(signal?: AbortSignal): Promise<HttpResponse<ConversationSummary[]>> {
+    const res = await rawRequest("/api/v1/conversations", ConversationListSchema, {
+      signal,
+      timeoutMs: 8000,
+    });
+    return {
+      ...res,
+      data: res.data ? res.data.conversations : null,
+    };
+  },
+
+  createConversation(title: string, signal?: AbortSignal): Promise<HttpResponse<ConversationDetail>> {
+    return rawRequest("/api/v1/conversations", ConversationDetailSchema, {
+      method: "POST",
+      body: { title },
+      signal,
+      timeoutMs: 8000,
+    });
+  },
+
+  getConversation(conversationId: string, signal?: AbortSignal): Promise<HttpResponse<ConversationDetail>> {
+    return rawRequest(`/api/v1/conversations/${encodeURIComponent(conversationId)}`, ConversationDetailSchema, {
+      signal,
+      timeoutMs: 8000,
+    });
+  },
+
+  /**
+   * POST /api/v1/chat — API v1.0.0 contract strictly persists the user message and returns
+   * HTTP 503 LEGAL_ANSWER_BLOCKED. Any unexpected HTTP 2xx response is rejected fail-closed
+   * while publicAnswer !== "ready" (PROD-FE-007).
+   */
+  async sendChat(
+    payload: { conversation_id: string; message_id: string; message: string },
+    options: { signal?: AbortSignal; publicAnswerAuthorized: boolean },
+  ): Promise<HttpResponse<unknown>> {
+    const res = await rawRequest<unknown>("/api/v1/chat", null, {
+      method: "POST",
+      body: payload,
+      signal: options.signal,
+      timeoutMs: 15000,
+    });
+
+    // PROD-FE-007: Fail closed on unexpected HTTP 2xx legal responses under blocked v1.0.0 contract
+    if (res.ok && !options.publicAnswerAuthorized) {
+      return {
+        ok: false,
+        status: res.status,
+        data: null,
+        errorCode: "UNEXPECTED_CHAT_CONTRACT",
+        errorMessage:
+          "Phản hồi ngoài hợp đồng API v1.0.0 hiện hành (cổng trả lời pháp lý đang khóa); nội dung bị chặn hiển thị.",
+        aborted: false,
+        timedOut: false,
+        malformed: true,
+      };
+    }
+
+    return res;
+  },
+};

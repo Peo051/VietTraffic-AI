@@ -1,0 +1,305 @@
+import { create } from "zustand";
+import type { LegalCitation, Readiness } from "../schemas/api";
+
+export type ThemeMode = "light" | "dark";
+export type ChatTurnState =
+  | "ready"
+  | "pending"
+  | "retryable_error"
+  | "correctable_error"
+  | "terminal_error";
+
+export interface BlockedNotice {
+  id: string;
+  text: string;
+  createdAt: number;
+}
+
+export interface ConversationClientState {
+  status: ChatTurnState;
+  draft: string;
+  pendingMessage: { message_id: string; text: string } | null;
+  errorMessage: string | null;
+  errorCode: string | null;
+  blockedNotices: BlockedNotice[];
+}
+
+export interface ToastItem {
+  id: string;
+  message: string;
+}
+
+export interface RuntimeStatusState {
+  live: "pending" | "yes" | "no";
+  database: "unknown" | "ready" | "unavailable";
+  m9Artifacts: string;
+  publicAnswer: "blocked" | "ready";
+  readinessMalformed: boolean;
+  network: "ok" | "offline" | "timeout";
+}
+
+const THEME_STORAGE_KEY = "neurolex_theme";
+
+function loadInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Restricted storage environment
+  }
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+  return "light";
+}
+
+export function createEmptyConversationState(): ConversationClientState {
+  return {
+    status: "ready",
+    draft: "",
+    pendingMessage: null,
+    errorMessage: null,
+    errorCode: null,
+    blockedNotices: [],
+  };
+}
+
+export const EMPTY_CONVERSATION_STATE: ConversationClientState = Object.freeze(
+  createEmptyConversationState(),
+);
+
+export const NEW_CONVERSATION_KEY = "__new__";
+
+interface AppStore {
+  // Authentication & Epoch Isolation (PROD-FE-003)
+  authStatus: "checking" | "authenticated" | "unauthenticated";
+  username: string | null;
+  sessionExpired: boolean;
+  authEpoch: number;
+  authAbortController: AbortController;
+
+  // Authoritative Runtime Status (PROD-FE-004)
+  runtime: RuntimeStatusState;
+
+  // Active conversation & per-conversation client state
+  activeConversationId: string | null;
+  conversationStates: Record<string, ConversationClientState>;
+
+  // UI & Theme
+  theme: ThemeMode;
+  sidebarCollapsed: boolean;
+  mobileDrawerOpen: boolean;
+  evidenceOpen: boolean;
+  evidenceCitations: LegalCitation[];
+  toasts: ToastItem[];
+
+  // Auth actions
+  setAuthenticated: (username: string) => void;
+  invalidateSession: (opts: { expired: boolean }) => number;
+
+  // Runtime actions
+  setLiveStatus: (live: "yes" | "no") => void;
+  setReadiness: (readiness: Readiness | null, malformed: boolean) => void;
+  setNetworkState: (network: "ok" | "offline" | "timeout") => void;
+
+  // Conversation client-state actions
+  setActiveConversationId: (id: string | null) => void;
+  setDraft: (convKey: string, text: string) => void;
+  updateConversationState: (
+    convKey: string,
+    updater: (prev: ConversationClientState) => ConversationClientState,
+  ) => void;
+  migrateNewConversationState: (newId: string) => void;
+
+  // UI actions
+  setTheme: (theme: ThemeMode, persist?: boolean) => void;
+  toggleTheme: () => void;
+  toggleSidebarCollapsed: () => void;
+  setMobileDrawerOpen: (open: boolean) => void;
+  openEvidence: (citations: LegalCitation[]) => void;
+  closeEvidence: () => void;
+  pushToast: (message: string) => void;
+  dismissToast: (id: string) => void;
+}
+
+const initialRuntime: RuntimeStatusState = {
+  live: "pending",
+  database: "unknown",
+  m9Artifacts: "CHƯA_KIỂM_TRA",
+  publicAnswer: "blocked",
+  readinessMalformed: false,
+  network: "ok",
+};
+
+export const useAppStore = create<AppStore>((set, get) => ({
+  authStatus: "checking",
+  username: null,
+  sessionExpired: false,
+  authEpoch: 1,
+  authAbortController: new AbortController(),
+
+  runtime: { ...initialRuntime },
+
+  activeConversationId: null,
+  conversationStates: {},
+
+  theme: loadInitialTheme(),
+  sidebarCollapsed: false,
+  mobileDrawerOpen: false,
+  evidenceOpen: false,
+  evidenceCitations: [],
+  toasts: [],
+
+  setAuthenticated: (username) => {
+    const prev = get();
+    const identityChanged = prev.username !== null && prev.username !== username;
+    if (identityChanged) {
+      prev.authAbortController.abort(new DOMException("Identity changed", "AbortError"));
+    }
+    set({
+      authStatus: "authenticated",
+      username,
+      sessionExpired: false,
+      authEpoch: identityChanged ? prev.authEpoch + 1 : prev.authEpoch,
+      authAbortController: identityChanged ? new AbortController() : prev.authAbortController,
+      // Always start clean on login/identity switch so no draft crosses accounts
+      activeConversationId: null,
+      conversationStates: {},
+      evidenceOpen: false,
+      evidenceCitations: [],
+      mobileDrawerOpen: false,
+    });
+  },
+
+  invalidateSession: ({ expired }) => {
+    const prev = get();
+    prev.authAbortController.abort(new DOMException("Session invalidated", "AbortError"));
+    const nextEpoch = prev.authEpoch + 1;
+    set({
+      authStatus: "unauthenticated",
+      username: null,
+      sessionExpired: expired,
+      authEpoch: nextEpoch,
+      authAbortController: new AbortController(),
+      activeConversationId: null,
+      conversationStates: {},
+      evidenceOpen: false,
+      evidenceCitations: [],
+      mobileDrawerOpen: false,
+    });
+    return nextEpoch;
+  },
+
+  setLiveStatus: (live) =>
+    set((state) => ({
+      runtime: {
+        ...state.runtime,
+        live,
+        network: live === "yes" ? "ok" : state.runtime.network,
+      },
+    })),
+
+  setReadiness: (readiness, malformed) =>
+    set((state) => {
+      if (malformed || !readiness) {
+        return {
+          runtime: {
+            ...state.runtime,
+            database: "unknown",
+            m9Artifacts: malformed ? "MALFORMED_READINESS" : "UNAVAILABLE",
+            publicAnswer: "blocked",
+            readinessMalformed: malformed,
+          },
+        };
+      }
+      return {
+        runtime: {
+          ...state.runtime,
+          database: readiness.checks.database,
+          m9Artifacts: readiness.checks.m9_artifacts,
+          publicAnswer: readiness.checks.public_answer,
+          readinessMalformed: false,
+        },
+      };
+    }),
+
+  setNetworkState: (network) =>
+    set((state) => ({
+      runtime: { ...state.runtime, network },
+    })),
+
+  setActiveConversationId: (id) =>
+    set({
+      activeConversationId: id,
+      evidenceOpen: false,
+      evidenceCitations: [],
+    }),
+
+  setDraft: (convKey, text) =>
+    set((state) => {
+      const current = state.conversationStates[convKey] ?? createEmptyConversationState();
+      return {
+        conversationStates: {
+          ...state.conversationStates,
+          [convKey]: { ...current, draft: text },
+        },
+      };
+    }),
+
+  updateConversationState: (convKey, updater) =>
+    set((state) => {
+      const current = state.conversationStates[convKey] ?? createEmptyConversationState();
+      return {
+        conversationStates: {
+          ...state.conversationStates,
+          [convKey]: updater(current),
+        },
+      };
+    }),
+
+  migrateNewConversationState: (newId) =>
+    set((state) => {
+      const draftState = state.conversationStates[NEW_CONVERSATION_KEY] ?? createEmptyConversationState();
+      const nextStates = { ...state.conversationStates };
+      delete nextStates[NEW_CONVERSATION_KEY];
+      nextStates[newId] = draftState;
+      return {
+        activeConversationId: newId,
+        conversationStates: nextStates,
+      };
+    }),
+
+  setTheme: (theme, persist = false) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // Non-fatal
+      }
+    }
+    set({ theme });
+  },
+
+  toggleTheme: () => {
+    const next: ThemeMode = get().theme === "dark" ? "light" : "dark";
+    get().setTheme(next, true);
+    get().pushToast(next === "dark" ? "Đã chuyển sang giao diện tối." : "Đã chuyển sang giao diện sáng.");
+  },
+
+  toggleSidebarCollapsed: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  setMobileDrawerOpen: (open) => set({ mobileDrawerOpen: open }),
+  openEvidence: (citations) => set({ evidenceCitations: citations, evidenceOpen: true }),
+  closeEvidence: () => set({ evidenceOpen: false }),
+
+  pushToast: (message) => {
+    const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, message }] }));
+    window.setTimeout(() => {
+      get().dismissToast(id);
+    }, 3200);
+  },
+
+  dismissToast: (id) =>
+    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+}));
