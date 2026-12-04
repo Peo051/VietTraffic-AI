@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Peo051/VN-traffic-law
-          ref: 0d6dd59af12e34f477c1d007434183468e225ff7
+          ref: e92ca34ce4aa985abbf644ffdacfea2594832858
           path: VN-traffic-law
           persist-credentials: false
 
@@ -38,6 +38,16 @@ jobs:
       - name: Check dependency consistency
         working-directory: VN-traffic-law
         run: python -m pip check
+
+      - name: Mypy
+        working-directory: VN-traffic-law
+        run: >-
+          mypy
+          --python-version 3.13
+          --ignore-missing-imports
+          --follow-imports=skip
+          src/neurolex_app
+          src/neurolex_runtime
 
       # Keep collection and lint scoped to the permitted NeuroLex runtime tests.
       # Locked M7/M8/R01 test modules are intentionally not opened or executed.
