@@ -100,7 +100,7 @@ def verify_candidate(root: Path, manifest_relative: str) -> None:
             raise CandidateVerificationError(f"invalid or duplicate committed path: {listed_path!r}")
         record_paths.add(listed_path)
         repository, relative, path = _candidate_path(root, listed_path)
-        content = path.read_bytes()
+        content = _git_bytes(repository, "show", f"HEAD:{relative}")
         actual_size = len(content)
         actual_hash = hashlib.sha256(content).hexdigest()
         if actual_size != record.get("size_bytes") or actual_hash != record.get("sha256"):
@@ -113,7 +113,7 @@ def verify_candidate(root: Path, manifest_relative: str) -> None:
         source_content = _git_bytes(repository, "show", f"{source_commit}:{relative}")
         if source_content != content:
             raise CandidateVerificationError(
-                f"working tree differs from the recorded source commit: {listed_path}"
+                f"HEAD differs from the recorded source commit: {listed_path}"
             )
 
     for source in source_commits:
