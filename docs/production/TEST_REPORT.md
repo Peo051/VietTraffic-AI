@@ -85,7 +85,7 @@ The scoped Ruff command and the same 43 focused tests were rerun from a temporar
 | `python scripts/verify_release_candidate.py` | **PASS**, 59 committed-file hashes/sizes, source commit blobs, both lock hashes, workflow identity, and default-deny gates |
 | Release and CI `pip-audit` locks | **PASS**, no known vulnerabilities |
 | Workflow YAML, Compose config, and frontend Node syntax | **PASS** |
-| Clean archive Docker build | **PASS**, `neurolex:exec002-final-clean`, image ID `sha256:f80ee049ee5d839294ee7a099b36aee5ad65ca8c81d69df221313a3d2646e6b0` |
+| Clean archive Docker build | **PASS**, `neurolex:exec002-final-clean`, image ID `sha256:e992c0f6dfaf90e38227747ed4d168b12f6064c21787658456899e2a850927a7` |
 | Final image local container HTTP smoke | **PASS** — login 200, create 201, history 1 message, chat 503 `LEGAL_ANSWER_BLOCKED`, logout 204, session after logout 401 |
 | Full pytest / hosted GitHub Actions / real M9 inference / performance | **NOT RUN** |
 
