@@ -1,0 +1,47 @@
+services:
+  neurolex:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: neurolex:local
+    init: true
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    cpus: 2.0
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:${NEUROLEX_HOST_PORT:-8780}:8765"
+    environment:
+      NEUROLEX_BIND_HOST: 0.0.0.0
+      NEUROLEX_BIND_PORT: "8765"
+      NEUROLEX_LOOPBACK_PUBLISHED: "1"
+      NEUROLEX_COOKIE_SECURE: "0"
+      NEUROLEX_DATABASE_PATH: /data/neurolex.sqlite3
+      NEUROLEX_ARTIFACT_DIR: /models
+      NEUROLEX_FRONTEND_DIR: /app/COMPETITION_CHAT_LOCAL
+    volumes:
+      - type: volume
+        source: neurolex-data
+        target: /data
+      - type: bind
+        source: ${NEUROLEX_ARTIFACT_HOST_PATH:-./local-private-artifacts}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  neurolex-data:

@@ -1,0 +1,75 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: VN-traffic-law/requirements-ci.lock
+
+      - name: Install pinned CI dependencies
+        working-directory: VN-traffic-law
+        run: python -m pip install --require-hashes -r requirements-ci.lock
+
+      - name: Check dependency consistency
+        working-directory: VN-traffic-law
+        run: python -m pip check
+
+      # Keep collection and lint scoped to the permitted NeuroLex runtime tests.
+      # Locked M7/M8/R01 test modules are intentionally not opened or executed.
+      - name: Ruff
+        working-directory: VN-traffic-law
+        run: >-
+          ruff check
+          src/neurolex_app
+          src/neurolex_runtime
+          src/rules/validator.py
+          src/m7_the_rag/constrained_reasoner.py
+          scripts/build_and_run_m6_evaluation.py
+          scripts/run_m6_chatbot_e2e.py
+          tests/test_exec_002_mutation_detection.py
+          tests/test_neurolex_app.py
+          tests/test_neurolex_runtime_*.py
+
+      - name: Focused runtime and regression tests
+        working-directory: VN-traffic-law
+        run: >-
+          python -m pytest
+          tests/test_exec_002_mutation_detection.py
+          tests/test_neurolex_app.py
+          tests/test_neurolex_runtime_*.py
+
+      - name: Audit release dependencies
+        working-directory: VN-traffic-law
+        run: pip-audit -r requirements-release.lock
+
+      - name: Audit CI and test dependencies
+        working-directory: VN-traffic-law
+        run: pip-audit -r requirements-ci.lock
+
+      - name: Build wheel
+        working-directory: VN-traffic-law
+        run: python -m build --wheel --no-isolation --outdir "${RUNNER_TEMP}/wheels"
+
+      - name: Check frontend JavaScript syntax
+        run: node --check COMPETITION_CHAT_LOCAL/app.js
+
+      - name: Validate Compose configuration
+        run: docker compose -f compose.yaml config --quiet
+
+      - name: Build container image
+        run: docker build --file Dockerfile --tag neurolex:ci .

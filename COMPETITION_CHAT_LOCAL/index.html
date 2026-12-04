@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrafficLaw AI | Hỗ trợ tra cứu giao thông</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Danh sách hội thoại">
+      <div class="wordmark"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>TrafficLaw <strong>AI</strong></span></div>
+      <button class="new" id="new-chat" type="button">+ Hội thoại mới</button>
+      <button class="logout" id="logout" type="button" hidden>Đăng xuất</button>
+      <details id="conversation-list" open>
+        <summary>Hội thoại trong tab</summary>
+        <nav id="threads" aria-label="Hội thoại trong phiên"></nav>
+      </details>
+      <p id="history-note" class="sidebar-note">Lịch sử lưu trong tab này.</p>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><span class="context" id="top-context">Trợ lý giao thông · Phạm vi V1: 01/01/2025 – 30/06/2026 · Phương tiện: Ô tô, mô tô (Điều 11 Luật 36/2024/QH15)</span><h1 id="title">Hội thoại mới</h1></div>
+        <div class="topbar-actions">
+          <div class="mode-switch" role="group" aria-label="Chế độ vận hành">
+            <button type="button" id="mode-rc1" class="mode-btn" aria-pressed="true">RC1 (L2 Demo)</button>
+            <button type="button" id="mode-m6" class="mode-btn" aria-pressed="false">M6 Research (18 Nhóm)</button>
+          </div>
+          <span id="connection" class="connection" role="status" data-ready="pending">Đang kết nối</span>
+        </div>
+      </header>
+      <aside id="prototype-banner" class="prototype-banner" aria-label="Cảnh báo phạm vi thử nghiệm">
+        <strong>Chế độ mặc định (Default-Deny)</strong> — Chưa kích hoạt L2 Controlled Prototype; hệ thống chỉ hỏi làm rõ hoặc từ chối an toàn (không trích dẫn, không kết luận xử phạt). Không sử dụng chatbot để quyết định thao tác lái xe trong thời gian thực.
+      </aside>
+      <section id="auth-panel" class="auth-panel" aria-labelledby="auth-heading" hidden>
+        <h2 id="auth-heading">Đăng nhập</h2>
+        <p>Đăng nhập để lưu và xem lịch sử hội thoại trên thiết bị này.</p>
+        <form id="login-form">
+          <label for="login-username">Tên đăng nhập</label>
+          <input id="login-username" name="username" autocomplete="username" required maxlength="64">
+          <label for="login-password">Mật khẩu</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
+          <button id="login-submit" type="submit">Đăng nhập</button>
+          <p id="login-feedback" class="login-feedback" role="alert" hidden></p>
+        </form>
+      </section>
+      <section id="m6-domains-bar" class="m6-domains-bar" aria-label="Danh mục 18 nhóm nghiệp vụ M6" hidden></section>
+      <section class="timeline" id="timeline" aria-label="Lịch sử tin nhắn" tabindex="0">
+        <div id="welcome">
+          <p class="intro" id="welcome-intro">Đèn tín hiệu và vạch dừng</p>
+          <h2 id="welcome-heading">Bạn gặp tình huống nào?</h2>
+          <p id="welcome-desc">Hãy kể điều đã xảy ra, ngày xảy ra sự việc và loại xe nếu bạn nhớ. Trợ lý sẽ hỏi thêm khi cần làm rõ dữ kiện.</p>
+          <div class="examples" id="examples-rc1" aria-label="Ví dụ để điền vào ô nhập">
+            <button type="button">Tôi đi tới vạch khi đèn chuyển vàng.</button>
+            <button type="button">Tôi không chắc xe đã qua vạch lúc đèn đỏ.</button>
+            <button type="button">Tôi muốn đính chính ngày xảy ra sự việc.</button>
+          </div>
+          <div class="examples" id="examples-m6" aria-label="Ví dụ đa nghiệp vụ M6" hidden>
+            <button type="button">Ngày 2026-09-20 xe ô tô chạy 76/50 km/h trên đường khu đông dân cư.</button>
+            <button type="button">Ngày 2026-08-20 chở trẻ em 7 tuổi cao 1.2m trên xe gia đình không có ghế an toàn.</button>
+            <button type="button">Ngày 2026-09-10 đi xe máy không đội mũ bảo hiểm, nồng độ cồn 0.2 mg/L và quên mang GPLX.</button>
+            <button type="button">Ngày 2026-09-10 CSGT vẫy cho ô tô đi thẳng dù đèn giao thông đang màu đỏ.</button>
+          </div>
+        </div>
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <p id="working" role="status" hidden>Đang gửi tình huống…</p>
+      </section>
+      <section class="composer-pane" aria-label="Gửi tin nhắn">
+        <div id="problem" class="problem" role="alert" hidden></div>
+        <button id="retry" class="retry" type="button" hidden>Gửi lại tin nhắn</button>
+        <form id="composer">
+          <label for="message">Tin nhắn</label>
+          <div class="input-row">
+            <textarea id="message" maxlength="4000" rows="2" aria-describedby="scope" placeholder="Kể tình huống hoặc bổ sung dữ kiện…" required></textarea>
+            <button type="submit" id="send">Gửi <span aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+        <p id="scope">Bản thử nghiệm giúp làm rõ tình huống đèn tín hiệu và vạch dừng. Shift+Enter xuống dòng.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
