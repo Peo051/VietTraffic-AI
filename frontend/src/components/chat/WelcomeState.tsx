@@ -42,7 +42,7 @@ export function WelcomeState({ onSelectQuestion }: { onSelectQuestion: (q: strin
         <div className="welcome-notice" role="status" data-testid="welcome-blocked-notice">
           <ShieldAlert size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <div>
-            <strong>Chế độ hiện tại:</strong> Câu hỏi bạn gửi sẽ được lưu vào lịch sử hội thoại, nhưng chức năng trả lời pháp lý công khai hiện đang khóa trên máy chủ (<code>public_answer = blocked</code>).
+            Bạn có thể lưu câu hỏi và quản lý lịch sử. Chức năng trả lời pháp lý hiện chưa được kích hoạt.
           </div>
         </div>
       ) : null}

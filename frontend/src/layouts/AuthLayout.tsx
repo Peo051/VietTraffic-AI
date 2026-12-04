@@ -126,7 +126,7 @@ export function AuthLayout({ onLogin }: AuthLayoutProps) {
           </form>
 
           <p className="auth-scope-note">
-            Phiên làm việc sử dụng cookie HttpOnly cùng nguồn (same-origin). Hệ thống không lưu mật khẩu hay token trong trình duyệt.
+            Phiên đăng nhập được máy chủ quản lý bằng cookie HttpOnly cùng nguồn (same-origin). Mã ứng dụng không lưu mật khẩu hay token phiên trong Local Storage.
           </p>
         </section>
       </main>

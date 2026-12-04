@@ -74,16 +74,36 @@ export function ChatWorkspace({ onSessionExpired }: ChatWorkspaceProps) {
                     key={msg.message_id}
                     content={msg.text}
                     createdAt={msg.created_at}
+                    lifecycleStatus="saved"
                   />
                 ))}
 
                 {convState.pendingMessage ? (
-                  <UserMessage content={convState.pendingMessage.text} pending />
+                  <UserMessage
+                    content={convState.pendingMessage.text}
+                    lifecycleStatus={
+                      convState.status === "retryable_error"
+                        ? "waiting_retry"
+                        : convState.status === "correctable_error"
+                          ? "correctable_error"
+                          : convState.status === "terminal_error"
+                            ? "terminal_error"
+                            : "sending"
+                    }
+                  />
                 ) : null}
 
                 {convState.blockedNotices.map((notice) => (
                   <BlockedCard key={notice.id} text={notice.text} />
                 ))}
+
+                {serverMessages.length > 0 &&
+                convState.blockedNotices.length === 0 &&
+                !convState.pendingMessage ? (
+                  <div className="history-restriction-note" role="status" data-testid="history-restriction-note">
+                    Các câu hỏi trên đã được lưu trong lịch sử hội thoại. Chức năng trả lời pháp lý hiện chưa được kích hoạt nên không có phản hồi AI đang được tạo.
+                  </div>
+                ) : null}
               </>
             )}
             <div ref={bottomRef} />

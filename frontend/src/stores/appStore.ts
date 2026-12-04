@@ -68,6 +68,24 @@ export const EMPTY_CONVERSATION_STATE: ConversationClientState = Object.freeze(
   createEmptyConversationState(),
 );
 
+function initialSidebarCollapsed(): boolean {
+  if (typeof window === "undefined") return false;
+  // PROD-FE-011: Keep tablet widths (768..1023px) spacious by default
+  return window.innerWidth >= 768 && window.innerWidth <= 1023;
+}
+
+function applyThemeSynchronously(theme: ThemeMode): void {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  // PROD-FE-008: Disable transitions for a single paint frame during theme switch
+  // so cards, active items, and icon buttons never flash intermediate gray (#8E939C).
+  root.classList.add("theme-switching");
+  root.setAttribute("data-theme", theme);
+  // Force synchronous style flush before removing the guard class
+  void root.offsetHeight;
+  root.classList.remove("theme-switching");
+}
+
 export const NEW_CONVERSATION_KEY = "__new__";
 
 interface AppStore {
@@ -92,6 +110,7 @@ interface AppStore {
   evidenceOpen: boolean;
   evidenceCitations: LegalCitation[];
   toasts: ToastItem[];
+  srAnnouncement: string;
 
   // Auth actions
   setAuthenticated: (username: string) => void;
@@ -115,6 +134,7 @@ interface AppStore {
   setTheme: (theme: ThemeMode, persist?: boolean) => void;
   toggleTheme: () => void;
   toggleSidebarCollapsed: () => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
   setMobileDrawerOpen: (open: boolean) => void;
   openEvidence: (citations: LegalCitation[]) => void;
   closeEvidence: () => void;
@@ -144,11 +164,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
   conversationStates: {},
 
   theme: loadInitialTheme(),
-  sidebarCollapsed: false,
+  sidebarCollapsed: initialSidebarCollapsed(),
   mobileDrawerOpen: false,
   evidenceOpen: false,
   evidenceCitations: [],
   toasts: [],
+  srAnnouncement: "",
 
   setAuthenticated: (username) => {
     const prev = get();
@@ -270,7 +291,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     }),
 
   setTheme: (theme, persist = false) => {
-    document.documentElement.setAttribute("data-theme", theme);
+    applyThemeSynchronously(theme);
     if (persist) {
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -284,20 +305,28 @@ export const useAppStore = create<AppStore>((set, get) => ({
   toggleTheme: () => {
     const next: ThemeMode = get().theme === "dark" ? "light" : "dark";
     get().setTheme(next, true);
-    get().pushToast(next === "dark" ? "Đã chuyển sang giao diện tối." : "Đã chuyển sang giao diện sáng.");
+    // PROD-FE-009: Announce theme change for screen readers without stacking visual toasts over UI
+    set({
+      srAnnouncement:
+        next === "dark" ? "Đã chuyển sang giao diện tối." : "Đã chuyển sang giao diện sáng.",
+    });
   },
 
   toggleSidebarCollapsed: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   setMobileDrawerOpen: (open) => set({ mobileDrawerOpen: open }),
   openEvidence: (citations) => set({ evidenceCitations: citations, evidenceOpen: true }),
   closeEvidence: () => set({ evidenceOpen: false }),
 
   pushToast: (message) => {
+    // PROD-FE-009: Deduplicate identical notifications and keep at most 1 active non-obstructive toast
+    const existing = get().toasts.find((t) => t.message === message);
+    if (existing) return;
     const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, message }] }));
+    set({ toasts: [{ id, message }] });
     window.setTimeout(() => {
       get().dismissToast(id);
-    }, 3200);
+    }, 3000);
   },
 
   dismissToast: (id) =>

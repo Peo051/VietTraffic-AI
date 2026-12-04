@@ -47,6 +47,7 @@ export function SystemStatus({ onRefresh }: { onRefresh: () => void }) {
       <button
         type="button"
         className="status-trigger"
+        aria-label={`Trạng thái hệ thống: ${shortLabel}`}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}

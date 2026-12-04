@@ -28,6 +28,7 @@ export function AppLayout({ onLogout, onRefreshHealth, onSessionExpired }: AppLa
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const sidebarCollapsed = useAppStore((s) => s.sidebarCollapsed);
   const toggleSidebarCollapsed = useAppStore((s) => s.toggleSidebarCollapsed);
+  const setSidebarCollapsed = useAppStore((s) => s.setSidebarCollapsed);
   const mobileDrawerOpen = useAppStore((s) => s.mobileDrawerOpen);
   const setMobileDrawerOpen = useAppStore((s) => s.setMobileDrawerOpen);
   const activeConversationId = useAppStore((s) => s.activeConversationId);
@@ -38,6 +39,16 @@ export function AppLayout({ onLogout, onRefreshHealth, onSessionExpired }: AppLa
   const conversationsQuery = useConversationsList(onSessionExpired);
   const conversations = conversationsQuery.data ?? [];
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1023px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      setSidebarCollapsed(e.matches);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [setSidebarCollapsed]);
 
   useEffect(() => {
     if (!mobileDrawerOpen) return;

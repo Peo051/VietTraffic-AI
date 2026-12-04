@@ -110,7 +110,7 @@ describe("Strict API v1.0.0 Zod Schemas", () => {
 });
 
 describe("apiClient fail-closed guard (PROD-FE-007)", () => {
-  it("rejects unexpected HTTP 200 ANSWER when publicAnswerAuthorized is false", async () => {
+  it("Case A: rejects unexpected HTTP 200 ANSWER when public_answer is blocked", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(JSON.stringify({ decision: "ANSWER", answer: "Fake legal advice" }), {
         status: 200,
@@ -121,6 +121,25 @@ describe("apiClient fail-closed guard (PROD-FE-007)", () => {
     const res = await apiClient.sendChat(
       { conversation_id: "conv-1", message_id: "msg-1", message: "Test" },
       { publicAnswerAuthorized: false },
+    );
+
+    expect(res.ok).toBe(false);
+    expect(res.errorCode).toBe("UNEXPECTED_CHAT_CONTRACT");
+    expect(res.data).toBeNull();
+    fetchMock.mockRestore();
+  });
+
+  it("Case B: rejects unexpected HTTP 200 ANSWER under API v1.0.0 even when public_answer is ready", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ decision: "ANSWER", answer: "Unapproved v1.0.0 legal advice" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    const res = await apiClient.sendChat(
+      { conversation_id: "conv-1", message_id: "msg-2", message: "Test" },
+      { publicAnswerAuthorized: true },
     );
 
     expect(res.ok).toBe(false);

@@ -123,13 +123,19 @@ export function ErrorState({
 
 export function ToastRegion() {
   const toasts = useAppStore((s) => s.toasts);
+  const srAnnouncement = useAppStore((s) => s.srAnnouncement);
   return (
-    <div className="toast-region" aria-live="polite" aria-atomic="true">
-      {toasts.map((t) => (
-        <div key={t.id} className="toast-item" role="status">
-          {t.message}
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="sr-only" aria-live="polite" aria-atomic="true" role="status">
+        {srAnnouncement}
+      </div>
+      <div className="toast-region" aria-live="polite" aria-atomic="true" data-testid="toast-region">
+        {toasts.map((t) => (
+          <div key={t.id} className="toast-item" role="status" data-testid="toast-item">
+            {t.message}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

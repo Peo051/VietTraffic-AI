@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ChatComposer } from "../src/components/chat/ChatComposer";
-import { AbstainCard, AssistantMessage, FollowUpCard } from "../src/components/chat/MessageCards";
+import { AbstainCard, AssistantMessage, FollowUpCard, UserMessage } from "../src/components/chat/MessageCards";
 import { CitationCard } from "../src/components/citations/CitationCard";
 import { EvidenceDrawer } from "../src/components/citations/EvidenceDrawer";
 import { ConfirmDialog } from "../src/components/ui/ConfirmDialog";
-import { createEmptyConversationState } from "../src/stores/appStore";
+import { createEmptyConversationState, useAppStore } from "../src/stores/appStore";
 import type { LegalCitation } from "../src/schemas/api";
 
 const SAMPLE_CITATION: LegalCitation = {
@@ -141,5 +141,40 @@ describe("ConfirmDialog Accessibility", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("PROD-FE-009 Toast Management & PROD-FE-010 Message Lifecycle", () => {
+  it("does not stack visual toasts on repeated theme toggles and deduplicates identical toasts", () => {
+    useAppStore.setState({ toasts: [], srAnnouncement: "" });
+    for (let i = 0; i < 6; i++) {
+      useAppStore.getState().toggleTheme();
+    }
+    expect(useAppStore.getState().toasts.length).toBe(0);
+    expect(useAppStore.getState().srAnnouncement).toMatch(/giao diện/i);
+
+    useAppStore.getState().pushToast("Đã đăng xuất an toàn.");
+    useAppStore.getState().pushToast("Đã đăng xuất an toàn.");
+    expect(useAppStore.getState().toasts.length).toBe(1);
+  });
+
+  it("renders distinct lifecycle labels including waiting_retry instead of sending", () => {
+    render(
+      <>
+        <UserMessage content="A" lifecycleStatus="sending" />
+        <UserMessage content="B" lifecycleStatus="saved" />
+        <UserMessage content="C" lifecycleStatus="waiting_retry" />
+        <UserMessage content="D" lifecycleStatus="correctable_error" />
+        <UserMessage content="E" lifecycleStatus="terminal_error" />
+      </>,
+    );
+    const statuses = screen.getAllByTestId("user-message-status").map((el) => el.textContent);
+    expect(statuses).toEqual([
+      "Đang gửi...",
+      "Đã lưu",
+      "Đang chờ thử lại",
+      "Cần chỉnh sửa",
+      "Không thể gửi",
+    ]);
   });
 });

@@ -92,8 +92,8 @@ export function ChatComposer({
             className="composer-textarea"
             placeholder={
               isRetryable
-                ? "Tin nhắn đang chờ thử lại với cùng mã tin nhắn..."
-                : "Nhập câu hỏi về Luật Trật tự, an toàn giao thông đường bộ..."
+                ? "Đang chờ thử lại với cùng mã tin nhắn..."
+                : "Nhập câu hỏi pháp luật giao thông..."
             }
             value={state.draft}
             disabled={isPending || isRetryable}

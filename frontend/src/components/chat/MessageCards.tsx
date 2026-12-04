@@ -12,21 +12,53 @@ function formatTime(epochSec?: number): string | null {
   return date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 }
 
+export type MessageLifecycleStatus =
+  | "sending"
+  | "saved"
+  | "waiting_retry"
+  | "correctable_error"
+  | "terminal_error";
+
+const LIFECYCLE_LABELS: Record<MessageLifecycleStatus, string> = {
+  sending: "Đang gửi...",
+  saved: "Đã lưu",
+  waiting_retry: "Đang chờ thử lại",
+  correctable_error: "Cần chỉnh sửa",
+  terminal_error: "Không thể gửi",
+};
+
 export function UserMessage({
   content,
   createdAt,
-  pending = false,
+  lifecycleStatus = "saved",
 }: {
   content: string;
   createdAt?: number;
-  pending?: boolean;
+  lifecycleStatus?: MessageLifecycleStatus;
 }) {
   const timeLabel = formatTime(createdAt);
+  const isWarn = lifecycleStatus === "waiting_retry" || lifecycleStatus === "correctable_error";
+  const isError = lifecycleStatus === "terminal_error";
   return (
-    <div className="msg-row msg-row--user" data-testid="user-message">
+    <div
+      className="msg-row msg-row--user"
+      data-testid="user-message"
+      data-lifecycle={lifecycleStatus}
+    >
       <div className="msg-bubble--user">{content}</div>
       <div className="msg-meta">
-        <span>{pending ? "Đang gửi..." : "Đã lưu"}</span>
+        <span
+          className={
+            isError
+              ? "msg-meta__status msg-meta__status--error"
+              : isWarn
+                ? "msg-meta__status msg-meta__status--warn"
+                : "msg-meta__status"
+          }
+          data-testid="user-message-status"
+        >
+          {LIFECYCLE_LABELS[lifecycleStatus]}
+        </span>
         {timeLabel ? <span>• {timeLabel}</span> : null}
       </div>
     </div>

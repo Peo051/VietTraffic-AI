@@ -204,6 +204,9 @@ async function rawRequest<T>(
   }
 }
 
+export const SUPPORTED_CHAT_CONTRACT_VERSION = "1.0.0" as const;
+export const LEGAL_ANSWER_CONTRACT_APPROVED = false as const;
+
 export const apiClient = {
   getHealthLive(signal?: AbortSignal): Promise<HttpResponse<LiveStatus>> {
     return rawRequest("/health/live", LiveStatusSchema, { signal, timeoutMs: 5000 });
@@ -264,12 +267,13 @@ export const apiClient = {
 
   /**
    * POST /api/v1/chat — API v1.0.0 contract strictly persists the user message and returns
-   * HTTP 503 LEGAL_ANSWER_BLOCKED. Any unexpected HTTP 2xx response is rejected fail-closed
-   * while publicAnswer !== "ready" (PROD-FE-007).
+   * HTTP 503 LEGAL_ANSWER_BLOCKED. Under API v1.0.0 (LEGAL_ANSWER_CONTRACT_APPROVED = false),
+   * ANY unexpected HTTP 2xx response is rejected fail-closed regardless of /health/ready
+   * public_answer status (PROD-FE-007).
    */
   async sendChat(
     payload: { conversation_id: string; message_id: string; message: string },
-    options: { signal?: AbortSignal; publicAnswerAuthorized: boolean },
+    options: { signal?: AbortSignal; publicAnswerAuthorized?: boolean } = {},
   ): Promise<HttpResponse<unknown>> {
     const res = await rawRequest<unknown>("/api/v1/chat", null, {
       method: "POST",
@@ -278,15 +282,16 @@ export const apiClient = {
       timeoutMs: 15000,
     });
 
-    // PROD-FE-007: Fail closed on unexpected HTTP 2xx legal responses under blocked v1.0.0 contract
-    if (res.ok && !options.publicAnswerAuthorized) {
+    // PROD-FE-007: Reject ANY unexpected HTTP 2xx chat response under API v1.0.0
+    // regardless of readiness public_answer value (blocked OR ready).
+    if (res.ok && !LEGAL_ANSWER_CONTRACT_APPROVED) {
       return {
         ok: false,
         status: res.status,
         data: null,
         errorCode: "UNEXPECTED_CHAT_CONTRACT",
         errorMessage:
-          "Phản hồi ngoài hợp đồng API v1.0.0 hiện hành (cổng trả lời pháp lý đang khóa); nội dung bị chặn hiển thị.",
+          "Phản hồi ngoài hợp đồng API v1.0.0 hiện hành (chưa có hợp đồng phát hành trả lời pháp lý); nội dung bị chặn hiển thị.",
         aborted: false,
         timedOut: false,
         malformed: true,
