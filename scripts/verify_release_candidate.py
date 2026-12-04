@@ -156,8 +156,8 @@ def verify_candidate(root: Path, manifest_relative: str) -> None:
         ("release_lock_sha256", "requirements-release.lock"),
         ("ci_lock_sha256", "requirements-ci.lock"),
     ):
-        lock_path = nested_repository / filename
-        actual_hash = hashlib.sha256(lock_path.read_bytes()).hexdigest()
+        lock_content = _git_bytes(nested_repository, "show", f"HEAD:{filename}")
+        actual_hash = hashlib.sha256(lock_content).hexdigest()
         if actual_hash != configuration.get(key):
             raise CandidateVerificationError(f"lock hash mismatch: {filename}")
 
