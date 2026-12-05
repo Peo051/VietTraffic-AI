@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!VN-traffic-law/
+!VN-traffic-law/requirements-release.lock
+!VN-traffic-law/requirements-runtime-linux.lock
+!VN-traffic-law/src/
+!VN-traffic-law/src/neurolex_app/
+!VN-traffic-law/src/neurolex_app/*.py
+!VN-traffic-law/src/neurolex_runtime/
+!VN-traffic-law/src/neurolex_runtime/*.py
+!VN-traffic-law/src/neurolex_runtime/nb04_frozen_raw.py.txt
+!COMPETITION_CHAT_LOCAL/
+!COMPETITION_CHAT_LOCAL/index.html
+!COMPETITION_CHAT_LOCAL/app.js
+!COMPETITION_CHAT_LOCAL/app.css

@@ -1,0 +1,222 @@
+{
+  "status": "PASS",
+  "scenarios": {
+    "01_fixture_negative_and_auth_independence": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "02_invalid_credentials": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "03_malformed_login_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "04_malformed_auth_session_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "05_real_login_contrast_and_zero_theme_toasts": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "06_chat_saved_legal_answer_blocked_and_reload": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "07_http_400_correctable_new_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "08_http_409_correctable_new_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "09_http_429_waiting_retry_and_idempotent_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "10_duplicate_submission_prevented": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "11a_prod_fe_007_case_a_blocked_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "11b_prod_fe_007_case_b_ready_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "19_prod_fe_014_effective_legal_status_blocked_and_ready": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "12_malformed_readiness_fail_closed": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "13_account_a_expired_then_account_b_isolated": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "14_logout_while_delayed_and_account_switch_isolated": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "15_responsive_6_viewports_light_dark_and_a11y": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "16_real_http_logout_204_revokes_session": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "17_logout_503_reload_fail_closed_retry_204_and_account_b": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "18_delayed_create_conversation_navigation_race": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    }
+  },
+  "contrast_audit": {
+    "welcome_light": {
+      "suggestion_tag": {
+        "fg": "rgb(29, 78, 216)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 6.7
+      },
+      "suggestion_text": {
+        "fg": "rgb(15, 23, 42)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 17.85
+      },
+      "welcome_title": {
+        "fg": "rgb(15, 23, 42)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 17.85
+      },
+      "welcome_desc": {
+        "fg": "rgb(71, 85, 105)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 7.58
+      },
+      "welcome_notice": {
+        "fg": "rgb(146, 64, 14)",
+        "bg": "rgb(255, 251, 235)",
+        "contrast": 6.84
+      },
+      "theme_toggle": {
+        "fg": "rgb(51, 65, 85)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 10.35
+      }
+    },
+    "welcome_dark": {
+      "suggestion_tag": {
+        "fg": "rgb(147, 197, 253)",
+        "bg": "rgb(22, 32, 51)",
+        "contrast": 9.04
+      },
+      "suggestion_text": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(22, 32, 51)",
+        "contrast": 15.58
+      },
+      "welcome_title": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(11, 17, 32)",
+        "contrast": 18.0
+      },
+      "welcome_desc": {
+        "fg": "rgb(148, 163, 184)",
+        "bg": "rgb(11, 17, 32)",
+        "contrast": 7.34
+      },
+      "welcome_notice": {
+        "fg": "rgb(253, 230, 138)",
+        "bg": "rgba(146, 64, 14, 0.26)",
+        "contrast": 5.69
+      },
+      "theme_toggle": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(30, 41, 59)",
+        "contrast": 13.98
+      }
+    }
+  },
+  "a11y_audit": {
+    "login_light": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "welcome_light": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "welcome_dark": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "active_conversation": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "error_state": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "mobile_drawer": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 1,
+      "modalAriaOk": true
+    }
+  },
+  "screenshots": [
+    "01_login_desktop_light.png",
+    "02_login_desktop_dark.png",
+    "03_workspace_welcome_desktop_light.png",
+    "04_workspace_welcome_desktop_dark.png",
+    "05_chat_saved_blocked_desktop_light.png",
+    "06_chat_saved_blocked_desktop_dark.png",
+    "07_retryable_error_desktop.png",
+    "08_mobile_360_light.png",
+    "09_mobile_360_drawer_open.png",
+    "10_tablet_768_light.png",
+    "11_mobile_390_dark.png",
+    "12_desktop_wide_1920_light.png"
+  ],
+  "page_errors": []
+}

@@ -1,0 +1,19 @@
+
+> neurolex-frontend@1.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/NCKH/CuocThi2_2026_wt_react_exec003/frontend[39m
+
+ [32m✓[39m tests/schemas.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 188[2mms[22m[39m
+ [32m✓[39m tests/responseLimits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 214[2mms[22m[39m
+ [32m✓[39m tests/lifecycle.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 369[2mms[22m[39m
+ [32m✓[39m tests/components.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 675[2mms[22m[39m
+   [32m✓[39m Safe Markdown & Future Legal Cards [2m(4)[22m
+     [33m[2m✓[22m[39m renders AssistantMessage safely without executing raw HTML or javascript: links[33m 410[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m33 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 10:50:34
+[2m   Duration [22m 17.72s[2m (import 49%, environment 31%, setup 14%, tests 3%, transform 3%, worker 1%)[22m
+

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NeuroLex | Trợ lý AI Pháp luật Giao thông Việt Nam</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="nl-skip-link" href="#timeline">Chuyển tới nội dung hội thoại</a>
+
+  <div class="workspace" id="app-workspace">
+    <div id="sidebar-backdrop" class="nl-backdrop" hidden></div>
+
+    <aside class="sidebar" id="app-sidebar" aria-label="Điều hướng và lịch sử hội thoại">
+      <div class="nl-sidebar-head">
+        <div class="wordmark" aria-label="NeuroLex — Trợ lý AI Pháp luật Giao thông">
+          <span class="nl-brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="nl-brand-text">
+            <span class="nl-brand-name">Neuro<strong>Lex</strong></span>
+            <span class="nl-brand-sub">Pháp luật Giao thông VN</span>
+          </span>
+        </div>
+        <button type="button" id="sidebar-close" class="nl-icon-btn nl-sidebar-close" aria-label="Đóng thanh điều hướng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="new nl-btn nl-btn-primary-sidebar" id="new-chat" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Hội thoại mới</span>
+      </button>
+
+      <details id="conversation-list" class="nl-conv-group" open>
+        <summary>
+          <span>Lịch sử hội thoại</span>
+          <span id="thread-count" class="nl-count-pill" aria-label="Số hội thoại">1</span>
+        </summary>
+        <div id="threads-loading" class="nl-skeleton-list" hidden aria-hidden="true">
+          <div class="nl-skeleton-row"></div>
+          <div class="nl-skeleton-row"></div>
+          <div class="nl-skeleton-row"></div>
+        </div>
+        <p id="threads-empty" class="nl-empty-threads" hidden>Chưa có hội thoại nào được lưu.</p>
+        <nav id="threads" aria-label="Hội thoại trong phiên"></nav>
+      </details>
+
+      <div class="nl-sidebar-footer">
+        <div id="user-card" class="nl-user-card" hidden>
+          <span class="nl-user-avatar" id="user-avatar" aria-hidden="true">U</span>
+          <div class="nl-user-meta">
+            <span class="nl-user-label">Tài khoản</span>
+            <strong id="user-name" class="nl-user-name"></strong>
+          </div>
+        </div>
+
+        <div class="nl-sidebar-controls">
+          <button type="button" id="theme-toggle" class="nl-theme-btn" aria-pressed="false" aria-label="Chuyển sang giao diện tối">
+            <svg class="nl-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <svg class="nl-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span id="theme-toggle-label">Giao diện tối</span>
+          </button>
+
+          <button class="logout" id="logout" type="button" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+
+        <p id="history-note" class="sidebar-note">Lịch sử lưu trong tab này.</p>
+      </div>
+    </aside>
+
+    <main id="main-shell">
+      <header class="topbar">
+        <div class="nl-topbar-left">
+          <button type="button" id="mobile-nav-toggle" class="nl-icon-btn nl-mobile-nav-btn" aria-label="Mở thanh điều hướng" aria-controls="app-sidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="nl-topbar-title-group">
+            <span class="context" id="top-context">NeuroLex · Phạm vi V1: 01/01/2025 – 30/06/2026 · Phương tiện: Ô tô, mô tô (Điều 11 Luật 36/2024/QH15)</span>
+            <h1 id="title">Hội thoại mới</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="mode-switch" role="group" aria-label="Chế độ vận hành">
+            <button type="button" id="mode-rc1" class="mode-btn" aria-pressed="true">RC1 (L2 Demo)</button>
+            <button type="button" id="mode-m6" class="mode-btn" aria-pressed="false">M6 Research (18 Nhóm)</button>
+          </div>
+          <button type="button" id="local-retrieval-toggle" class="local-retrieval-toggle" aria-controls="local-retrieval-panel" aria-expanded="false" hidden>M9 local · chỉ thử nghiệm</button>
+          <button type="button" id="evidence-toggle" class="nl-evidence-toggle" aria-controls="evidence-drawer" aria-expanded="false" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>Căn cứ</span>
+            <span id="evidence-count-badge" class="nl-badge-inline">0</span>
+          </button>
+          <span id="connection" class="connection" role="status" data-ready="pending">Đang kết nối</span>
+        </div>
+      </header>
+
+      <aside id="prototype-banner" class="prototype-banner" aria-label="Cảnh báo phạm vi thử nghiệm">
+        <strong>Chế độ mặc định (Default-Deny)</strong> — Chưa kích hoạt trả lời pháp lý công khai; hệ thống chỉ hỏi làm rõ hoặc từ chối an toàn (không trích dẫn, không kết luận xử phạt). Không sử dụng công cụ này để quyết định thao tác lái xe trong thời gian thực.
+      </aside>
+
+      <section id="local-retrieval-panel" class="local-retrieval-panel" aria-labelledby="local-retrieval-heading" hidden>
+        <div class="local-retrieval-inner">
+          <h2 id="local-retrieval-heading">M9 · Tập ứng viên truy xuất local</h2>
+          <p class="local-retrieval-note">
+            <strong>Chỉ kiểm thử nội bộ.</strong> Hồ sơ P2/P4 do cấu hình máy chủ chọn; đây không phải lựa chọn mô hình sản xuất.
+            Ngày sự kiện chỉ được kiểm tra định dạng và không lọc ứng viên. Luồng này không chạy reranker, chọn chứng cứ,
+            kiểm tra trích dẫn hay tạo câu trả lời pháp lý. Câu hỏi không được lưu vào lịch sử hội thoại.
+          </p>
+          <form id="local-retrieval-form" class="local-retrieval-form">
+            <div class="local-retrieval-field">
+              <label for="local-retrieval-query">Truy vấn thử nghiệm</label>
+              <textarea id="local-retrieval-query" rows="2" maxlength="4000" required aria-describedby="local-retrieval-query-help"></textarea>
+              <p id="local-retrieval-query-help" class="local-retrieval-help">Tối đa 4.000 ký tự. Nội dung chỉ gửi đến endpoint local retrieval.</p>
+            </div>
+            <div class="local-retrieval-field">
+              <label for="local-retrieval-event-date">Ngày sự kiện</label>
+              <input id="local-retrieval-event-date" type="date" required aria-describedby="local-retrieval-date-help">
+              <p id="local-retrieval-date-help" class="local-retrieval-help">Bắt buộc theo API; hiện chưa áp dụng lọc hiệu lực.</p>
+            </div>
+            <button id="local-retrieval-submit" type="submit">Tìm tập ứng viên</button>
+          </form>
+          <p id="local-retrieval-status" class="local-retrieval-status" role="status" aria-live="polite"></p>
+          <section id="local-retrieval-output" class="local-retrieval-output" aria-labelledby="local-retrieval-results-heading" hidden>
+            <h3 id="local-retrieval-results-heading">Ứng viên RRF chưa lọc theo thời gian</h3>
+            <p id="local-retrieval-count" class="local-retrieval-count"></p>
+            <dl id="local-retrieval-meta" class="local-retrieval-meta"></dl>
+            <ol id="local-retrieval-candidates" class="local-retrieval-candidates"></ol>
+          </section>
+        </div>
+      </section>
+
+      <section id="auth-panel" class="auth-panel" aria-labelledby="auth-heading" hidden>
+        <div class="nl-auth-header">
+          <div class="nl-auth-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>NeuroLex Workspace</span>
+          </div>
+          <h2 id="auth-heading">Đăng nhập tài khoản</h2>
+          <p id="auth-subtitle">Đăng nhập bằng tài khoản được cấp để lưu trữ và tra cứu lịch sử hội thoại theo phiên bảo mật.</p>
+        </div>
+
+        <div id="session-expired-notice" class="nl-session-notice" role="status" hidden>
+          Phiên đăng nhập trước đó đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại để tiếp tục.
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="nl-field">
+            <label for="login-username">Tên đăng nhập</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" required maxlength="64" placeholder="Nhập tên đăng nhập" aria-describedby="login-username-hint">
+            <span id="login-username-hint" class="nl-field-hint">Từ 3–64 ký tự chữ, số hoặc <code>._-</code>.</span>
+          </div>
+
+          <div class="nl-field">
+            <label for="login-password">Mật khẩu</label>
+            <div class="nl-password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="Nhập mật khẩu">
+              <button type="button" id="toggle-password" class="nl-password-toggle" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="nl-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="nl-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-feedback" class="login-feedback" role="alert" hidden></p>
+
+          <button id="login-submit" type="submit" class="nl-btn nl-btn-primary">
+            <span id="login-submit-text">Đăng nhập</span>
+          </button>
+        </form>
+        <p class="nl-auth-footnote">Phiên đăng nhập sử dụng cookie bảo mật <code>HttpOnly</code> do máy chủ quản lý. Mật khẩu không được lưu tại trình duyệt.</p>
+      </section>
+
+      <section id="m6-domains-bar" class="m6-domains-bar" aria-label="Danh mục 18 nhóm nghiệp vụ M6" hidden></section>
+
+      <div class="nl-chat-stage" id="chat-stage">
+        <section class="timeline" id="timeline" aria-label="Lịch sử tin nhắn" tabindex="0">
+          <div id="welcome" class="nl-welcome">
+            <p class="intro" id="welcome-intro">Đèn tín hiệu và vạch dừng</p>
+            <h2 id="welcome-heading">Bạn gặp tình huống nào?</h2>
+            <p id="welcome-desc">Hãy mô tả diễn biến, ngày xảy ra sự việc và loại phương tiện nếu bạn nhớ. NeuroLex sẽ yêu cầu bổ sung dữ kiện còn thiếu hoặc thông báo giới hạn phạm vi một cách minh bạch.</p>
+
+            <div class="nl-welcome-label">Gợi ý tình huống mẫu</div>
+            <div class="examples" id="examples-rc1" aria-label="Ví dụ để điền vào ô nhập">
+              <button type="button" class="nl-suggestion-card">Tôi đi tới vạch khi đèn chuyển vàng.</button>
+              <button type="button" class="nl-suggestion-card">Tôi không chắc xe đã qua vạch lúc đèn đỏ.</button>
+              <button type="button" class="nl-suggestion-card">Tôi muốn đính chính ngày xảy ra sự việc.</button>
+            </div>
+            <div class="examples" id="examples-m6" aria-label="Ví dụ đa nghiệp vụ M6" hidden>
+              <button type="button" class="nl-suggestion-card">Ngày 2026-09-20 xe ô tô chạy 76/50 km/h trên đường khu đông dân cư.</button>
+              <button type="button" class="nl-suggestion-card">Ngày 2026-08-20 chở trẻ em 7 tuổi cao 1.2m trên xe gia đình không có ghế an toàn.</button>
+              <button type="button" class="nl-suggestion-card">Ngày 2026-09-10 đi xe máy không đội mũ bảo hiểm, nồng độ cồn 0.2 mg/L và quên mang GPLX.</button>
+              <button type="button" class="nl-suggestion-card">Ngày 2026-09-10 CSGT vẫy cho ô tô đi thẳng dù đèn giao thông đang màu đỏ.</button>
+            </div>
+          </div>
+
+          <div id="messages-loading" class="nl-skeleton-messages" hidden aria-label="Đang tải hội thoại">
+            <div class="nl-skeleton-bubble nl-skeleton-right"></div>
+            <div class="nl-skeleton-bubble nl-skeleton-left"></div>
+          </div>
+
+          <ol id="messages" class="messages" aria-live="polite"></ol>
+          <p id="working" role="status" hidden>Đang xử lý yêu cầu…</p>
+        </section>
+
+        <aside id="evidence-drawer" class="nl-evidence-drawer" aria-labelledby="evidence-drawer-title" hidden>
+          <div class="nl-evidence-head">
+            <div>
+              <h2 id="evidence-drawer-title">Căn cứ &amp; Trích dẫn</h2>
+              <p class="nl-evidence-sub">Chỉ hiển thị nguồn được máy chủ cung cấp và xác thực.</p>
+            </div>
+            <button type="button" id="evidence-close" class="nl-icon-btn" aria-label="Đóng bảng căn cứ">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div id="evidence-drawer-body" class="nl-evidence-body">
+            <p class="nl-empty-state">Chưa có căn cứ pháp lý nào được máy chủ trả về cho hội thoại này.</p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="composer-pane" aria-label="Gửi tin nhắn">
+        <div id="problem" class="problem" role="alert" hidden></div>
+        <button id="retry" class="retry" type="button" hidden>Gửi lại tin nhắn</button>
+        <form id="composer">
+          <div class="nl-composer-label-row">
+            <label for="message">Tin nhắn</label>
+            <span id="char-count" class="nl-char-count" aria-live="off">0 / 4.000</span>
+          </div>
+          <div class="input-row">
+            <textarea id="message" maxlength="4000" rows="2" aria-describedby="scope" placeholder="Kể tình huống giao thông hoặc bổ sung dữ kiện…" required></textarea>
+            <button type="submit" id="send" class="nl-btn nl-btn-primary">
+              <span>Gửi</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p id="scope">NeuroLex hỗ trợ làm rõ tình huống giao thông theo phạm vi đã cấp phép. Nhấn Enter để gửi, Shift+Enter xuống dòng.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="nl-toast-region" class="nl-toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="nl-confirm-overlay" class="nl-modal-overlay" hidden>
+    <div id="nl-confirm-dialog" class="nl-modal" role="dialog" aria-modal="true" aria-labelledby="nl-confirm-title" aria-describedby="nl-confirm-desc">
+      <h2 id="nl-confirm-title">Xác nhận thao tác</h2>
+      <p id="nl-confirm-desc"></p>
+      <div class="nl-modal-actions">
+        <button type="button" id="nl-confirm-cancel" class="nl-btn nl-btn-secondary">Hủy</button>
+        <button type="button" id="nl-confirm-ok" class="nl-btn nl-btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
