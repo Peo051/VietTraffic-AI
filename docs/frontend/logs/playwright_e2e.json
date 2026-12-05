@@ -73,7 +73,7 @@
       "mode": "REAL_HTTP",
       "status": "PASS"
     },
-    "17_logout_503_unconfirmed_warning_and_retry_204": {
+    "17_logout_503_reload_fail_closed_retry_204_and_account_b": {
       "mode": "INTERCEPTED_MOCK",
       "status": "PASS"
     },

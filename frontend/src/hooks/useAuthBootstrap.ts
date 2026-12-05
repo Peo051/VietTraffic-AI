@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../services/apiClient";
-import { useAppStore } from "../stores/appStore";
+import {
+  clearPendingLogoutMarker,
+  readPendingLogoutMarker,
+  useAppStore,
+} from "../stores/appStore";
 
 export interface LogoutResult {
   serverConfirmed: boolean;
@@ -54,6 +58,18 @@ export function useAuthBootstrap() {
   );
 
   const checkSession = useCallback(async () => {
+    // PROD-FE-012 Case H: If a previous logout was not confirmed by the server,
+    // fail closed across reload and NEVER restore the previous account's workspace.
+    if (readPendingLogoutMarker()) {
+      const store = useAppStore.getState();
+      store.finishAuthTransition(
+        store.authEpoch,
+        "Phiên đăng xuất trước chưa được xác nhận thu hồi trên máy chủ. Vui lòng thử thu hồi phiên máy chủ trước khi đăng nhập lại.",
+      );
+      queryClient.clear();
+      return;
+    }
+
     const { authEpoch, authAbortController } = useAppStore.getState();
     const res = await apiClient.getSession(authAbortController.signal);
     if (res.aborted || useAppStore.getState().authEpoch !== authEpoch) {
@@ -66,6 +82,7 @@ export function useAuthBootstrap() {
     }
 
     if (res.status === 401) {
+      clearPendingLogoutMarker();
       useAppStore.getState().invalidateSession({ expired: false });
       queryClient.clear();
       return;
@@ -90,6 +107,12 @@ export function useAuthBootstrap() {
         return {
           ok: false,
           errorMessage: "Đang hoàn tất đăng xuất phiên trước trên máy chủ. Vui lòng đợi trong giây lát.",
+        };
+      }
+      if (readPendingLogoutMarker()) {
+        return {
+          ok: false,
+          errorMessage: "Phiên trước chưa được xác nhận thu hồi trên máy chủ. Vui lòng bấm «Thử thu hồi phiên máy chủ» trước khi đăng nhập tài khoản khác.",
         };
       }
       if (store.authTransition === "logging_in") {
@@ -154,7 +177,11 @@ export function useAuthBootstrap() {
 
   const performServerLogout = useCallback(async (): Promise<LogoutResult> => {
     const store = useAppStore.getState();
-    // PROD-FE-012: Immediately clear sensitive previous-account state, bump epoch, and abort old requests
+    // Prevent duplicate concurrent logout requests
+    if (store.authTransition === "logging_out") {
+      return { serverConfirmed: false, warningMessage: null };
+    }
+    // PROD-FE-012: Immediately clear sensitive previous-account state, set pending marker, bump epoch, and abort old requests
     const logoutEpoch = store.beginLogout();
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -168,6 +195,7 @@ export function useAuthBootstrap() {
 
     // Exact API v1.0.0 contract: HTTP 204 confirms server session revocation
     if (res.status === 204) {
+      clearPendingLogoutMarker();
       useAppStore.getState().finishAuthTransition(logoutEpoch, null);
       useAppStore.getState().pushToast("Đã đăng xuất và thu hồi phiên trên máy chủ.");
       return { serverConfirmed: true, warningMessage: null };

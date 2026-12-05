@@ -636,12 +636,18 @@ def run_suite() -> dict[str, Any]:
                 ctx2, page2 = new_page(1440, 900)
                 login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
                 logout_via_ui(page2)
+                # Wait for HTTP 204 logout transition to finish before reloading
+                page2.wait_for_function("() => !document.querySelector('[data-testid=\"login-submit\"]')?.disabled", timeout=5000)
                 assert page2.get_by_test_id("logout-warning").count() == 0
                 page2.reload(wait_until="networkidle")
                 page2.get_by_test_id("auth-layout").wait_for(state="visible", timeout=8000)
                 record("16_real_http_logout_204_revokes_session", "REAL_HTTP")
 
-                # 17. [INTERCEPTED_MOCK] Logout HTTP 503 -> unconfirmed warning, NO success toast, reload & retry 204
+                # 17. [INTERCEPTED_MOCK] PROD-FE-012 Case H:
+                # 1. Real Account A (bob) login -> 2. Intercept logout HTTP 503 -> 3. Local data hidden ->
+                # 4. Reload IMMEDIATELY before retry -> 5. Previous account NOT restored -> 6. Warning persists ->
+                # 7. Retry against actual Backend -> 8. HTTP 204 -> 9. Old session no longer accepted ->
+                # 10. Login Account B (alice) and verify isolation.
                 login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
 
                 def fail_logout_503(route: Route) -> None:
@@ -654,16 +660,35 @@ def run_suite() -> dict[str, Any]:
                 page2.route("**/api/v1/auth/logout", fail_logout_503)
                 logout_via_ui(page2)
                 page2.get_by_test_id("logout-warning").wait_for(state="visible", timeout=5000)
+                assert page2.get_by_test_id("app-workspace").count() == 0
                 assert "HTTP 503" in page2.get_by_test_id("logout-warning").inner_text()
                 assert page2.get_by_test_id("toast-item").count() == 0, "False success toast shown on 503 logout!"
-                # Retry server logout against real backend 204
+
+                # Step 4-6: Reload IMMEDIATELY BEFORE retry while server session cookie is still valid
+                page2.reload(wait_until="networkidle")
+                page2.get_by_test_id("auth-layout").wait_for(state="visible", timeout=8000)
+                assert page2.get_by_test_id("app-workspace").count() == 0, "Previous account restored after unconfirmed logout reload!"
+                page2.get_by_test_id("logout-warning").wait_for(state="visible", timeout=5000)
+                page2.get_by_test_id("retry-logout-btn").wait_for(state="visible", timeout=5000)
+
+                # Step 7-9: Retry server logout against actual Backend -> HTTP 204 -> old session revoked
                 page2.unroute("**/api/v1/auth/logout", fail_logout_503)
                 page2.get_by_test_id("retry-logout-btn").click()
-                page2.wait_for_timeout(400)
+                page2.wait_for_timeout(450)
                 assert page2.get_by_test_id("logout-warning").count() == 0
                 page2.reload(wait_until="networkidle")
                 page2.get_by_test_id("auth-layout").wait_for(state="visible", timeout=8000)
-                record("17_logout_503_unconfirmed_warning_and_retry_204", "INTERCEPTED_MOCK")
+                assert page2.get_by_test_id("logout-warning").count() == 0
+
+                # Step 10: Login Account B (alice) and verify full isolation
+                page2.locator("#login-username").fill("alice")
+                page2.locator("#login-password").fill("AlicePass#2026")
+                page2.get_by_test_id("login-submit").click()
+                page2.get_by_test_id("app-workspace").wait_for(state="visible", timeout=10000)
+                assert page2.get_by_test_id("sidebar-username").inner_text() == "alice"
+                logout_via_ui(page2)
+                page2.wait_for_function("() => !document.querySelector('[data-testid=\"login-submit\"]')?.disabled", timeout=5000)
+                record("17_logout_503_reload_fail_closed_retry_204_and_account_b", "INTERCEPTED_MOCK")
 
                 # 18. [INTERCEPTED_MOCK] PROD-FE-013 Delayed create-conversation + rapid navigation to existing conversation
                 login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
@@ -733,6 +758,11 @@ def run_suite() -> dict[str, Any]:
                     assert "Hội thoại gốc của Bob" in active_title, f"Navigation hijacked to {active_title!r}"
                     # And Bob must now have before_count + 1 conversations (new message NOT lost & NOT duplicated)
                     assert page2.get_by_test_id("conversation-item").count() == before_count + 1
+                    # EXEC-005 Addendum Sec 4: Open newly created conversation and verify message persisted exactly once
+                    page2.get_by_test_id("conversation-item").filter(has_text="Câu hỏi tạo trễ").first.click()
+                    page2.get_by_test_id("user-message").first.wait_for(state="visible", timeout=8000)
+                    persisted_msgs = page2.get_by_test_id("user-message").all_inner_texts()
+                    assert len(persisted_msgs) == 1 and "Câu hỏi tạo trễ để test navigation race" in persisted_msgs[0]
                     page2.unroute("**/api/v1/conversations", delay_create_once)
                 finally:
                     nav_srv.shutdown()

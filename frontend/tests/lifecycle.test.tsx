@@ -5,7 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthBootstrap } from "../src/hooks/useAuthBootstrap";
 import { SystemStatus } from "../src/layouts/SystemStatus";
 import { apiClient } from "../src/services/apiClient";
-import { NEW_CONVERSATION_KEY, useAppStore } from "../src/stores/appStore";
+import {
+  clearPendingLogoutMarker,
+  NEW_CONVERSATION_KEY,
+  readPendingLogoutMarker,
+  useAppStore,
+  writePendingLogoutMarker,
+} from "../src/stores/appStore";
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -19,6 +25,7 @@ function createWrapper() {
 describe("PROD-FE-012 Logout Confirmation & Auth Transition Serialization", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    clearPendingLogoutMarker();
     useAppStore.setState({
       authStatus: "authenticated",
       authTransition: "idle",
@@ -229,6 +236,55 @@ describe("PROD-FE-012 Logout Confirmation & Auth Transition Serialization", () =
     });
     expect(useAppStore.getState().authStatus).toBe("authenticated");
     expect(useAppStore.getState().username).toBe("bob");
+  });
+
+  it("Case H: preserves pending-logout restriction across reload and refuses to restore previous account", async () => {
+    writePendingLogoutMarker();
+    useAppStore.setState({
+      authStatus: "unauthenticated",
+      authTransition: "idle",
+      username: null,
+      logoutWarning: null,
+    });
+
+    // Even if server session cookie is still valid (getSession would return 200 alice),
+    // checkSession must fail closed while pending-logout marker is set.
+    const getSessionSpy = vi.spyOn(apiClient, "getSession");
+    const { result } = renderHook(() => useAuthBootstrap(), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(readPendingLogoutMarker()).toBe(true);
+    expect(getSessionSpy).not.toHaveBeenCalled();
+    expect(useAppStore.getState().authStatus).toBe("unauthenticated");
+    expect(useAppStore.getState().username).toBeNull();
+    expect(useAppStore.getState().logoutWarning).toContain("chưa được xác nhận thu hồi");
+
+    // Attempting login before confirming server revocation is blocked
+    let blockedLogin!: { ok: boolean; errorMessage: string | null };
+    await act(async () => {
+      blockedLogin = await result.current.login("bob", "BobPass#2026");
+    });
+    expect(blockedLogin.ok).toBe(false);
+
+    // Retry logout returns 204 -> clears marker & warning
+    vi.spyOn(apiClient, "logout").mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      data: null,
+      errorCode: null,
+      errorMessage: null,
+      aborted: false,
+      timedOut: false,
+      malformed: false,
+    });
+    await act(async () => {
+      await result.current.retryServerLogout();
+    });
+    expect(readPendingLogoutMarker()).toBe(false);
+    expect(useAppStore.getState().logoutWarning).toBeNull();
   });
 });
 

@@ -39,6 +39,35 @@ export interface RuntimeStatusState {
 }
 
 const THEME_STORAGE_KEY = "neurolex_theme";
+export const PENDING_LOGOUT_STORAGE_KEY = "neurolex_pending_logout";
+
+export function readPendingLogoutMarker(): boolean {
+  try {
+    return typeof window !== "undefined" && window.sessionStorage.getItem(PENDING_LOGOUT_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function writePendingLogoutMarker(): void {
+  try {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(PENDING_LOGOUT_STORAGE_KEY, "1");
+    }
+  } catch {
+    // Restricted storage environment
+  }
+}
+
+export function clearPendingLogoutMarker(): void {
+  try {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(PENDING_LOGOUT_STORAGE_KEY);
+    }
+  } catch {
+    // Restricted storage environment
+  }
+}
 
 function loadInitialTheme(): ThemeMode {
   try {
@@ -157,11 +186,13 @@ const initialRuntime: RuntimeStatusState = {
 };
 
 export const useAppStore = create<AppStore>((set, get) => ({
-  authStatus: "checking",
+  authStatus: readPendingLogoutMarker() ? "unauthenticated" : "checking",
   authTransition: "idle",
   username: null,
   sessionExpired: false,
-  logoutWarning: null,
+  logoutWarning: readPendingLogoutMarker()
+    ? "Phiên đăng xuất trước chưa được xác nhận thu hồi trên máy chủ. Vui lòng thử thu hồi phiên máy chủ trước khi đăng nhập lại."
+    : null,
   authEpoch: 1,
   authAbortController: new AbortController(),
 
@@ -217,6 +248,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const prev = get();
     prev.authAbortController.abort(new DOMException("Logout started", "AbortError"));
     const nextEpoch = prev.authEpoch + 1;
+    // PROD-FE-012 Case H: Persist non-sensitive pending-logout marker BEFORE sending logout
+    writePendingLogoutMarker();
     // PROD-FE-012: Immediately clear all previous-account sensitive client state
     set({
       authStatus: "unauthenticated",

@@ -31,5 +31,5 @@ computing gzip size...
 [2mdist/[22m[32m.vite/manifest.json  [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
 [2mdist/[22m[32mindex.html           [39m[1m[2m  0.46 kB[22m[1m[22m[2m │ gzip:   0.32 kB[22m
 [2mdist/[22m[35mapp.css              [39m[1m[2m 23.53 kB[22m[1m[22m[2m │ gzip:   5.05 kB[22m
-[2mdist/[22m[36mapp.js               [39m[1m[2m416.48 kB[22m[1m[22m[2m │ gzip: 125.26 kB[22m
-[32m✓ built in 11.93s[39m
+[2mdist/[22m[36mapp.js               [39m[1m[2m418.22 kB[22m[1m[22m[2m │ gzip: 125.91 kB[22m
+[32m✓ built in 13.30s[39m

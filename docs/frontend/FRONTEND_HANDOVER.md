@@ -14,7 +14,7 @@
 |---|---|---:|---:|---:|---|
 | `dist/index.html` | Served asset (`/`, `/index.html`) | 457 B | 317 B | 197 B | `3b6219ccc4286cfb76909470e7665441db65633e16621803e52cf99d551f4a88` |
 | `dist/app.css` | Served asset (`/app.css`) | 23,533 B | 5,023 B | 4,382 B | `a8f8f9705113b870999afeaa665813cfb947c1ed711d8ff59d7cb7acde5365a9` |
-| `dist/app.js` | Served asset (`/app.js`) | 416,478 B | 124,607 B | 108,294 B | `cf38b8d1651431684406235bcc6c96f5832a179c0fbcf13629e41053b8038be0` |
+| `dist/app.js` | Served asset (`/app.js`) | 418,218 B | 125,251 B | 108,870 B | `20e3ac9ae7f19e4e77fe3cbb5a33b0181a1f1a044d070ff6da9bca56af486604` |
 | `dist/.vite/manifest.json` | Build metadata *(không phục vụ)* | 181 B | 117 B | 105 B | `d097840f3b8e3312861386b5c3618b124235c9cf032dc4fe6a8a7f75a394d01a` |
 
 ## 2. Xác minh Bảo mật Dependency (`PROD-FE-015`)

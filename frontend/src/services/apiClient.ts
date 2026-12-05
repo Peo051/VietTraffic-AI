@@ -29,9 +29,82 @@ interface RequestOptions {
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;
+  maxResponseBytes?: number;
 }
 
-const MAX_RESPONSE_BYTES = 512 * 1024;
+/**
+ * Endpoint-specific UTF-8 byte response limits derived from API v1.0.0 contract
+ * and Python json.dumps serialization (PROD-FE-016):
+ * - default (health, auth, chat errors): 64 KiB
+ * - conversationList (<= 100 items, <= 80-char titles with Unicode/JSON escaping): 256 KiB
+ * - conversationDetail (<= 200 messages x <= 4000 chars, covering Vietnamese UTF-8,
+ *   JSON \uXXXX escapes, and supplementary Unicode surrogate pairs): 10 MiB
+ */
+export const RESPONSE_LIMITS = {
+  default: 64 * 1024,
+  conversationList: 256 * 1024,
+  conversationDetail: 10 * 1024 * 1024,
+} as const;
+
+async function readBoundedUtf8Text(
+  response: Response,
+  maxBytes: number,
+): Promise<{ text: string | null; tooLarge: boolean }> {
+  const contentLengthHeader = response.headers.get("content-length");
+  if (contentLengthHeader) {
+    const parsedLen = Number(contentLengthHeader);
+    if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+      try {
+        await response.body?.cancel();
+      } catch {
+        // Ignore cancel errors
+      }
+      return { text: null, tooLarge: true };
+    }
+  }
+
+  // Stream-bounded reading: stop and cancel reader immediately upon exceeding maxBytes
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          return { text: null, tooLarge: true };
+        }
+        chunks.push(value);
+      }
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch {
+        // Already released
+      }
+    }
+
+    const merged = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { text: new TextDecoder("utf-8").decode(merged), tooLarge: false };
+  }
+
+  // Fallback for environments where Response.body is unavailable: measure exact UTF-8 bytes
+  const buf = await response.arrayBuffer();
+  if (buf.byteLength > maxBytes) {
+    return { text: null, tooLarge: true };
+  }
+  return { text: new TextDecoder("utf-8").decode(buf), tooLarge: false };
+}
 
 async function rawRequest<T>(
   path: string,
@@ -99,26 +172,11 @@ async function rawRequest<T>(
 
     let jsonBody: unknown = null;
     const contentType = response.headers.get("content-type") ?? "";
-    const contentLengthHeader = response.headers.get("content-length");
-    if (contentLengthHeader) {
-      const parsedLen = Number(contentLengthHeader);
-      if (Number.isFinite(parsedLen) && parsedLen > MAX_RESPONSE_BYTES) {
-        return {
-          ok: false,
-          status: response.status,
-          data: null,
-          errorCode: "RESPONSE_TOO_LARGE",
-          errorMessage: "Phản hồi máy chủ vượt quá giới hạn dung lượng an toàn.",
-          aborted: false,
-          timedOut: false,
-          malformed: true,
-        };
-      }
-    }
+    const maxBytes = options.maxResponseBytes ?? RESPONSE_LIMITS.default;
     if (contentType.includes("application/json")) {
       try {
-        const rawText = await response.text();
-        if (rawText.length > MAX_RESPONSE_BYTES) {
+        const { text: rawText, tooLarge } = await readBoundedUtf8Text(response, maxBytes);
+        if (tooLarge) {
           return {
             ok: false,
             status: response.status,
@@ -130,7 +188,7 @@ async function rawRequest<T>(
             malformed: true,
           };
         }
-        jsonBody = rawText.length > 0 ? JSON.parse(rawText) : null;
+        jsonBody = rawText && rawText.length > 0 ? JSON.parse(rawText) : null;
       } catch {
         jsonBody = null;
       }
@@ -273,6 +331,7 @@ export const apiClient = {
     const res = await rawRequest("/api/v1/conversations", ConversationListSchema, {
       signal,
       timeoutMs: 8000,
+      maxResponseBytes: RESPONSE_LIMITS.conversationList,
     });
     return {
       ...res,
@@ -286,6 +345,7 @@ export const apiClient = {
       body: { title },
       signal,
       timeoutMs: 8000,
+      maxResponseBytes: RESPONSE_LIMITS.conversationDetail,
     });
   },
 
@@ -293,6 +353,7 @@ export const apiClient = {
     return rawRequest(`/api/v1/conversations/${encodeURIComponent(conversationId)}`, ConversationDetailSchema, {
       signal,
       timeoutMs: 8000,
+      maxResponseBytes: RESPONSE_LIMITS.conversationDetail,
     });
   },
 
