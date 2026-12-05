@@ -1,10 +1,10 @@
 {
-  "task": "NEUROLEX-ANTIGRAVITY-REACT-EXEC-005",
+  "task": "NEUROLEX-ANTIGRAVITY-REACT-EXEC-005-ADDENDUM",
   "date": "2026-12-05",
   "agent": "ANTIGRAVITY",
   "branch": "antigravity/neurolex-react-exec005",
-  "baseline_commit": "45b61792cfaf759791752f4b16bb993afece53cc",
-  "final_source_commit": "3997f492a3775f777e92383f141ac2a1fb82d496",
+  "baseline_commit": "77734e5b5d5abf1a3bf405551ce95990ffd74005",
+  "final_source_commit": "20340e4ca01ba3f79252b3584496feedd9d10081",
   "rollback_baseline_preserved": "COMPETITION_CHAT_LOCAL/",
   "build_environment": {
     "os": "Windows-11-10.0.26300-SP0",
@@ -26,9 +26,11 @@
     "PROD-FE-010",
     "PROD-FE-011",
     "PROD-FE-012",
+    "PROD-FE-012-CASE-H",
     "PROD-FE-013",
     "PROD-FE-014",
-    "PROD-FE-015"
+    "PROD-FE-015",
+    "PROD-FE-016"
   ],
   "commands": {
     "npm_ci": {
@@ -36,11 +38,13 @@
       "log": "docs/frontend/logs/npm_ci.log"
     },
     "npm_audit_prod": {
+      "command": "npm audit --omit=dev --json",
       "exit_code": 0,
       "total_vulnerabilities": 0,
       "log": "docs/frontend/logs/npm_audit_prod.json"
     },
     "npm_audit_all": {
+      "command": "npm audit --json",
       "exit_code": 0,
       "total_vulnerabilities": 0,
       "log": "docs/frontend/logs/npm_audit.json"
@@ -55,8 +59,9 @@
     },
     "vitest": {
       "exit_code": 0,
-      "passed": 25,
-      "total": 25,
+      "passed": 33,
+      "total": 33,
+      "files": 4,
       "log": "docs/frontend/logs/vitest.log"
     },
     "build": {
@@ -143,7 +148,7 @@
       "mode": "REAL_HTTP",
       "status": "PASS"
     },
-    "17_logout_503_unconfirmed_warning_and_retry_204": {
+    "17_logout_503_reload_fail_closed_retry_204_and_account_b": {
       "mode": "INTERCEPTED_MOCK",
       "status": "PASS"
     },
@@ -323,6 +328,11 @@
       "sha256": "8e5230622a1132c11bc02a8d0bfb1a94971eed21951297f2d8d85eb117d0443f"
     },
     {
+      "path": "docs/frontend/EXEC005_ADDENDUM_CORRECTION_REPORT.md",
+      "bytes": 3727,
+      "sha256": "3525fcef6f02f799cb682e5b7a31c25506b85bd2b638361691074b7c82d0b79c"
+    },
+    {
       "path": "docs/frontend/EXEC005_ADVISORY_DISPOSITION.md",
       "bytes": 2559,
       "sha256": "f47df3b012146ab5f371d4d0887b1f8efd2fc2f61ade730fb9a7087dcd276edb"
@@ -340,12 +350,12 @@
     {
       "path": "docs/frontend/FRONTEND_HANDOVER.md",
       "bytes": 2059,
-      "sha256": "6fa1b352a44378b3e9f069010706378a04c913666f3b7bb0e263fa5c07760d17"
+      "sha256": "5750ee92e30b055a2dd9d4ca52eb70f0335a5ef199cb9ee1463b7505918a3854"
     },
     {
       "path": "docs/frontend/logs/build.log",
       "bytes": 2023,
-      "sha256": "42f5c4414b16f1ac4ff6e1688f6170a174cc1a07e827849ddac7bd34869b7d40"
+      "sha256": "1fc52720cdcf8c302563231f781ba382c5074525b6f26d7d34e5058f0e8ce523"
     },
     {
       "path": "docs/frontend/logs/lint.log",
@@ -365,12 +375,12 @@
     {
       "path": "docs/frontend/logs/npm_ci.log",
       "bytes": 773,
-      "sha256": "5e253d3bdb1842c24bf9f19d9422d67a1b194cedc628b43a3269dc87d4d0e853"
+      "sha256": "817a056fdf83e1328b555b241e05e7172944cd40e26d9f465a0d4022dccc7927"
     },
     {
       "path": "docs/frontend/logs/playwright_e2e.json",
-      "bytes": 6139,
-      "sha256": "5fcb75db08f15e06f5929c01eef6204be5d5db7c2e7c23562dbe48b79cd6a8e3"
+      "bytes": 6148,
+      "sha256": "e502fa57c375469eedeb34d3a554dd7aecfd8613f166c3d65dc87bc800de9979"
     },
     {
       "path": "docs/frontend/logs/typecheck.log",
@@ -379,8 +389,8 @@
     },
     {
       "path": "docs/frontend/logs/vitest.log",
-      "bytes": 973,
-      "sha256": "c9d8baafc18717546c045882758b67f035c6186bf1bb9c3861eef2ae3c660928"
+      "bytes": 1082,
+      "sha256": "20e85ebed2c4e3438cb4ddd5885842c106f8a261639967eafd9796c5adb82490"
     },
     {
       "path": "docs/frontend/react_screenshots/01_login_desktop_light.png",
@@ -394,8 +404,8 @@
     },
     {
       "path": "docs/frontend/react_screenshots/03_workspace_welcome_desktop_light.png",
-      "bytes": 73892,
-      "sha256": "c24a9c522ac001ad606993bb17b38e817b426fd9149e32f400cb13c87ffa2250"
+      "bytes": 73801,
+      "sha256": "c73f91e719a14f9027c98c51804eca28e35dad65226f542b2b79eb15da437f32"
     },
     {
       "path": "docs/frontend/react_screenshots/04_workspace_welcome_desktop_dark.png",
@@ -404,23 +414,23 @@
     },
     {
       "path": "docs/frontend/react_screenshots/05_chat_saved_blocked_desktop_light.png",
-      "bytes": 44894,
-      "sha256": "767818678f0086134d5f461a5ed917f1ceacf47e21e8bfc0cec628c68fd90d03"
+      "bytes": 44900,
+      "sha256": "da8152dcf9280ebc920fdba0a0f16175a4ce4a51ce9610a6ac1365fd81285708"
     },
     {
       "path": "docs/frontend/react_screenshots/06_chat_saved_blocked_desktop_dark.png",
-      "bytes": 45513,
-      "sha256": "5e931c42b46b1d25932fd0c15f25a162da0cf9a0182dd6d89168f2eb643bc96a"
+      "bytes": 45478,
+      "sha256": "0bef35fa8a75debdbfd7558d4245b3ad9dc9b47d6a256259b87b1352b4b6a3dd"
     },
     {
       "path": "docs/frontend/react_screenshots/07_retryable_error_desktop.png",
-      "bytes": 68639,
-      "sha256": "552eb2df65814f9411f943044c562e7ee527fed296a473232016c7228ab8e620"
+      "bytes": 68579,
+      "sha256": "9e030f6b0084f8c57871a0f15fb6a0ee068885fd4edbe7be7f08fb1973229927"
     },
     {
       "path": "docs/frontend/react_screenshots/08_mobile_360_light.png",
-      "bytes": 44460,
-      "sha256": "d3f7b02d87fa3f43b4322d453e1f69a9e6312701e9e7b11c3fab244e9acebd3c"
+      "bytes": 44473,
+      "sha256": "382e6ba4caf798aa7266140349e206fa7bd795fb4cf82cb88d44781afc798ce2"
     },
     {
       "path": "docs/frontend/react_screenshots/09_mobile_360_drawer_open.png",
@@ -509,8 +519,8 @@
     },
     {
       "path": "frontend/dist/app.js",
-      "bytes": 416478,
-      "sha256": "cf38b8d1651431684406235bcc6c96f5832a179c0fbcf13629e41053b8038be0"
+      "bytes": 418218,
+      "sha256": "20e3ac9ae7f19e4e77fe3cbb5a33b0181a1f1a044d070ff6da9bca56af486604"
     },
     {
       "path": "frontend/dist/index.html",
@@ -584,8 +594,8 @@
     },
     {
       "path": "frontend/src/hooks/useAuthBootstrap.ts",
-      "bytes": 7029,
-      "sha256": "361c79f29a5d97d72423ddbe58c733f92c09867e9b0c9d482a160edbd58ad37b"
+      "bytes": 8178,
+      "sha256": "7eaac1e1fa358c6cce68cb3a59978f20baf5378b02657bfff5cbaa53100e1f00"
     },
     {
       "path": "frontend/src/hooks/useChatActions.ts",
@@ -624,13 +634,13 @@
     },
     {
       "path": "frontend/src/services/apiClient.ts",
-      "bytes": 9845,
-      "sha256": "4e741fca4be753b91abee915413562d6a353eed5500f6c87c2dd38a18f7b0ef3"
+      "bytes": 11919,
+      "sha256": "26292e1e30fe514ef917cba64eed5cb3e1daacfcf849e81ac18bc96606cbc9af"
     },
     {
       "path": "frontend/src/stores/appStore.ts",
-      "bytes": 11903,
-      "sha256": "8cff1ea566fbeb03addb8feb5f03c97b59e959d2ac718596f273e4b8515b4e3e"
+      "bytes": 13021,
+      "sha256": "1f6c9c166b8a0e8dfba31b7c13461db4e3b80c93129edd1fc744e79298d67837"
     },
     {
       "path": "frontend/src/styles/global.css",
@@ -654,8 +664,13 @@
     },
     {
       "path": "frontend/tests/lifecycle.test.tsx",
-      "bytes": 9679,
-      "sha256": "a2240a38c88457ec2bd0ad24e5a6e108f8e7e8bdb0ae0b3b435b5fad0d0a19fc"
+      "bytes": 11604,
+      "sha256": "c3f548e5e6cfa5bf2bb8a38b3897e4b2bba4a74aa189cf3633a962e73b49c28c"
+    },
+    {
+      "path": "frontend/tests/responseLimits.test.ts",
+      "bytes": 6272,
+      "sha256": "e69678a124b967e8a430c37ce12d8bcbe7137f2cd55636387b31ba64cc19bb7c"
     },
     {
       "path": "frontend/tests/schemas.test.ts",
@@ -684,8 +699,8 @@
     },
     {
       "path": "tests/test_neurolex_react_e2e.py",
-      "bytes": 42111,
-      "sha256": "de5c170e8dbfb5289a41ce00043f106e90e909b9c112aa8b0c7651ed539fc136"
+      "bytes": 44630,
+      "sha256": "a169faccb1f5c07d4f0713b3ae322ad9fb6c6e7cc784d1b9e215620b4d8ce120"
     }
   ]
 }
