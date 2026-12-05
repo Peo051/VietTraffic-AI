@@ -1,0 +1,691 @@
+{
+  "task": "NEUROLEX-ANTIGRAVITY-REACT-EXEC-005",
+  "date": "2026-12-05",
+  "agent": "ANTIGRAVITY",
+  "branch": "antigravity/neurolex-react-exec005",
+  "baseline_commit": "45b61792cfaf759791752f4b16bb993afece53cc",
+  "final_source_commit": "3997f492a3775f777e92383f141ac2a1fb82d496",
+  "rollback_baseline_preserved": "COMPETITION_CHAT_LOCAL/",
+  "build_environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "node": "v24.14.0",
+    "npm": "11.9.0",
+    "python": "3.13.9"
+  },
+  "dependency_lock_sha256": "f6ed1b76544fb60b1336912e24273b5e9625fc54cd4baf4e73717c3fd17d4d40",
+  "issues_closed": [
+    "PROD-FE-001",
+    "PROD-FE-002",
+    "PROD-FE-003",
+    "PROD-FE-004",
+    "PROD-FE-005",
+    "PROD-FE-006",
+    "PROD-FE-007",
+    "PROD-FE-008",
+    "PROD-FE-009",
+    "PROD-FE-010",
+    "PROD-FE-011",
+    "PROD-FE-012",
+    "PROD-FE-013",
+    "PROD-FE-014",
+    "PROD-FE-015"
+  ],
+  "commands": {
+    "npm_ci": {
+      "exit_code": 0,
+      "log": "docs/frontend/logs/npm_ci.log"
+    },
+    "npm_audit_prod": {
+      "exit_code": 0,
+      "total_vulnerabilities": 0,
+      "log": "docs/frontend/logs/npm_audit_prod.json"
+    },
+    "npm_audit_all": {
+      "exit_code": 0,
+      "total_vulnerabilities": 0,
+      "log": "docs/frontend/logs/npm_audit.json"
+    },
+    "typecheck": {
+      "exit_code": 0,
+      "log": "docs/frontend/logs/typecheck.log"
+    },
+    "lint": {
+      "exit_code": 0,
+      "log": "docs/frontend/logs/lint.log"
+    },
+    "vitest": {
+      "exit_code": 0,
+      "passed": 25,
+      "total": 25,
+      "log": "docs/frontend/logs/vitest.log"
+    },
+    "build": {
+      "exit_code": 0,
+      "log": "docs/frontend/logs/build.log"
+    },
+    "playwright_e2e": {
+      "exit_code": 0,
+      "status": "PASS",
+      "total_scenarios": 20,
+      "log": "docs/frontend/logs/playwright_e2e.json"
+    }
+  },
+  "test_modes_and_results": {
+    "01_fixture_negative_and_auth_independence": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "02_invalid_credentials": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "03_malformed_login_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "04_malformed_auth_session_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "05_real_login_contrast_and_zero_theme_toasts": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "06_chat_saved_legal_answer_blocked_and_reload": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "07_http_400_correctable_new_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "08_http_409_correctable_new_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "09_http_429_waiting_retry_and_idempotent_message_id": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "10_duplicate_submission_prevented": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "11a_prod_fe_007_case_a_blocked_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "11b_prod_fe_007_case_b_ready_200_rejected": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "19_prod_fe_014_effective_legal_status_blocked_and_ready": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "12_malformed_readiness_fail_closed": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "13_account_a_expired_then_account_b_isolated": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "14_logout_while_delayed_and_account_switch_isolated": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "15_responsive_6_viewports_light_dark_and_a11y": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "16_real_http_logout_204_revokes_session": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "17_logout_503_unconfirmed_warning_and_retry_204": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "18_delayed_create_conversation_navigation_race": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    }
+  },
+  "contrast_audit": {
+    "welcome_light": {
+      "suggestion_tag": {
+        "fg": "rgb(29, 78, 216)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 6.7
+      },
+      "suggestion_text": {
+        "fg": "rgb(15, 23, 42)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 17.85
+      },
+      "welcome_title": {
+        "fg": "rgb(15, 23, 42)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 17.85
+      },
+      "welcome_desc": {
+        "fg": "rgb(71, 85, 105)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 7.58
+      },
+      "welcome_notice": {
+        "fg": "rgb(146, 64, 14)",
+        "bg": "rgb(255, 251, 235)",
+        "contrast": 6.84
+      },
+      "theme_toggle": {
+        "fg": "rgb(51, 65, 85)",
+        "bg": "rgb(255, 255, 255)",
+        "contrast": 10.35
+      }
+    },
+    "welcome_dark": {
+      "suggestion_tag": {
+        "fg": "rgb(147, 197, 253)",
+        "bg": "rgb(22, 32, 51)",
+        "contrast": 9.04
+      },
+      "suggestion_text": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(22, 32, 51)",
+        "contrast": 15.58
+      },
+      "welcome_title": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(11, 17, 32)",
+        "contrast": 18.0
+      },
+      "welcome_desc": {
+        "fg": "rgb(148, 163, 184)",
+        "bg": "rgb(11, 17, 32)",
+        "contrast": 7.34
+      },
+      "welcome_notice": {
+        "fg": "rgb(253, 230, 138)",
+        "bg": "rgba(146, 64, 14, 0.26)",
+        "contrast": 5.69
+      },
+      "theme_toggle": {
+        "fg": "rgb(248, 250, 252)",
+        "bg": "rgb(30, 41, 59)",
+        "contrast": 13.98
+      }
+    }
+  },
+  "a11y_audit": {
+    "login_light": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "welcome_light": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "welcome_dark": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "active_conversation": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "error_state": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 0,
+      "modalAriaOk": true
+    },
+    "mobile_drawer": {
+      "unlabeledButtons": 0,
+      "unlabeledInputs": 0,
+      "hasMain": true,
+      "hasHeader": true,
+      "hasH1": true,
+      "modalCount": 1,
+      "modalAriaOk": true
+    }
+  },
+  "policy_gates": {
+    "M9.5": "CLOSED",
+    "PUBLIC_ANSWER": "BLOCKED",
+    "PRODUCTION_APPROVAL": "NOT_GRANTED",
+    "M9.6": "NOT_AUTHORIZED",
+    "MODEL_SELECTION": "NONE"
+  },
+  "files": [
+    {
+      "path": "docs/frontend/API_BLOCKERS.md",
+      "bytes": 2142,
+      "sha256": "ce7e0efcbc62c8e509fc1b09e0c933f0dc7ff4438877beddb6d0366bd53a3cc8"
+    },
+    {
+      "path": "docs/frontend/EXEC002_MANIFEST.json",
+      "bytes": 2915,
+      "sha256": "cf8cb60679e815ccb0e0540a76fff1076384154d0024ace48df6aeeae1d7c7c6"
+    },
+    {
+      "path": "docs/frontend/EXEC003_ISSUE_CLOSURE_REPORT.md",
+      "bytes": 4462,
+      "sha256": "fe91532daeba39da932f70e5f0dd177ea4f0b17ead7b52b17f35d0abd152757e"
+    },
+    {
+      "path": "docs/frontend/EXEC003_MANIFEST.json",
+      "bytes": 2121,
+      "sha256": "d386a8abd67f2758c86833a2eb3a0188f74e946c25cee5aae4a0fd657d1dfd80"
+    },
+    {
+      "path": "docs/frontend/EXEC003_MIGRATION_REPORT.md",
+      "bytes": 2841,
+      "sha256": "e47ca221665b5ac9321bcd1d07c85a5dc244bae45b87170332b56bf2ca065727"
+    },
+    {
+      "path": "docs/frontend/EXEC004_ISSUE_CLOSURE_REPORT.md",
+      "bytes": 5581,
+      "sha256": "1613a4dab15eaca0efbb0c89b36c19a744002d11050c23ea8702288eb3586188"
+    },
+    {
+      "path": "docs/frontend/EXEC004_MANIFEST.json",
+      "bytes": 20224,
+      "sha256": "6b529ddf1e891664fe95a2f6ba1509b1a513eace39db21448be42f43b6f7a2a6"
+    },
+    {
+      "path": "docs/frontend/EXEC004_REQUIREMENT_TEST_MATRIX.md",
+      "bytes": 4548,
+      "sha256": "8e5230622a1132c11bc02a8d0bfb1a94971eed21951297f2d8d85eb117d0443f"
+    },
+    {
+      "path": "docs/frontend/EXEC005_ADVISORY_DISPOSITION.md",
+      "bytes": 2559,
+      "sha256": "f47df3b012146ab5f371d4d0887b1f8efd2fc2f61ade730fb9a7087dcd276edb"
+    },
+    {
+      "path": "docs/frontend/EXEC005_ISSUE_CLOSURE_REPORT.md",
+      "bytes": 4260,
+      "sha256": "ea52c0a8f3382d39259b9854918710d5d014a184908aab3cac56b57cb11794f8"
+    },
+    {
+      "path": "docs/frontend/EXEC005_REQUIREMENT_TEST_MATRIX.md",
+      "bytes": 4309,
+      "sha256": "0c91570839b93aa8b919f74e2726c70a30591b667f39bf0b1b1d6da6503e818d"
+    },
+    {
+      "path": "docs/frontend/FRONTEND_HANDOVER.md",
+      "bytes": 2059,
+      "sha256": "6fa1b352a44378b3e9f069010706378a04c913666f3b7bb0e263fa5c07760d17"
+    },
+    {
+      "path": "docs/frontend/logs/build.log",
+      "bytes": 2023,
+      "sha256": "42f5c4414b16f1ac4ff6e1688f6170a174cc1a07e827849ddac7bd34869b7d40"
+    },
+    {
+      "path": "docs/frontend/logs/lint.log",
+      "bytes": 52,
+      "sha256": "60aedf3ac3e8d3bcace7cfe509b43a0c5f719aaa82990e7a8782d8940de1ad65"
+    },
+    {
+      "path": "docs/frontend/logs/npm_audit.json",
+      "bytes": 408,
+      "sha256": "42dbe1b6dae8a47626c2a77966dfa42a03947aad243221094eb9f6654c0a3c2e"
+    },
+    {
+      "path": "docs/frontend/logs/npm_audit_prod.json",
+      "bytes": 408,
+      "sha256": "42dbe1b6dae8a47626c2a77966dfa42a03947aad243221094eb9f6654c0a3c2e"
+    },
+    {
+      "path": "docs/frontend/logs/npm_ci.log",
+      "bytes": 773,
+      "sha256": "5e253d3bdb1842c24bf9f19d9422d67a1b194cedc628b43a3269dc87d4d0e853"
+    },
+    {
+      "path": "docs/frontend/logs/playwright_e2e.json",
+      "bytes": 6139,
+      "sha256": "5fcb75db08f15e06f5929c01eef6204be5d5db7c2e7c23562dbe48b79cd6a8e3"
+    },
+    {
+      "path": "docs/frontend/logs/typecheck.log",
+      "bytes": 61,
+      "sha256": "96d42c3c142551662e4664acd25a98f2574f42dccaf4ca9dd5eac08db299993b"
+    },
+    {
+      "path": "docs/frontend/logs/vitest.log",
+      "bytes": 973,
+      "sha256": "c9d8baafc18717546c045882758b67f035c6186bf1bb9c3861eef2ae3c660928"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/01_login_desktop_light.png",
+      "bytes": 237472,
+      "sha256": "d2e07cedcbae7bd76e774815093c27828a8df8c0b37dee50f7db9cdc3f97be37"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/02_login_desktop_dark.png",
+      "bytes": 219093,
+      "sha256": "ebb1c15189f487e53ec34db5294aa2a2894feca394960a7fa5861ea86000c161"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/03_workspace_welcome_desktop_light.png",
+      "bytes": 73892,
+      "sha256": "c24a9c522ac001ad606993bb17b38e817b426fd9149e32f400cb13c87ffa2250"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/04_workspace_welcome_desktop_dark.png",
+      "bytes": 72233,
+      "sha256": "5359b687fa4ed3edd5eb0e670c053061922b6a91295bc54d05576b233e7aebf5"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/05_chat_saved_blocked_desktop_light.png",
+      "bytes": 44894,
+      "sha256": "767818678f0086134d5f461a5ed917f1ceacf47e21e8bfc0cec628c68fd90d03"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/06_chat_saved_blocked_desktop_dark.png",
+      "bytes": 45513,
+      "sha256": "5e931c42b46b1d25932fd0c15f25a162da0cf9a0182dd6d89168f2eb643bc96a"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/07_retryable_error_desktop.png",
+      "bytes": 68639,
+      "sha256": "552eb2df65814f9411f943044c562e7ee527fed296a473232016c7228ab8e620"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/08_mobile_360_light.png",
+      "bytes": 44460,
+      "sha256": "d3f7b02d87fa3f43b4322d453e1f69a9e6312701e9e7b11c3fab244e9acebd3c"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/09_mobile_360_drawer_open.png",
+      "bytes": 22876,
+      "sha256": "02a065158f6f191e72f2ff3e7bf4e80f1cf6f257930276006e2fc4053cfea543"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/10_tablet_768_light.png",
+      "bytes": 54151,
+      "sha256": "092433530593b43ed7a0fa0fbb8efb9dd697d5407b8b87f2febb6f3f7d0bab21"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/11_mobile_390_dark.png",
+      "bytes": 49381,
+      "sha256": "65b5f7cd596e0177d3de82d891e6846896f7067cabfd0d42e5f93da15942ab3a"
+    },
+    {
+      "path": "docs/frontend/react_screenshots/12_desktop_wide_1920_light.png",
+      "bytes": 75143,
+      "sha256": "8b643a89ae4ab0898e21313f792a021543fdeed90dee448a16e42136e73c0676"
+    },
+    {
+      "path": "docs/frontend/screenshots/01_auth_light_1440.png",
+      "bytes": 58226,
+      "sha256": "7386c31d122ae3d07d77f5edf45ebc8a0a9e11a4444b9e1c3322633946f7cb5e"
+    },
+    {
+      "path": "docs/frontend/screenshots/02_workspace_light_evidence_1440.png",
+      "bytes": 114416,
+      "sha256": "68207bc45fe54179b9bcc575123c64a62650dc8e8cb7f02cf938d989a956b4cb"
+    },
+    {
+      "path": "docs/frontend/screenshots/03_workspace_dark_1440.png",
+      "bytes": 97424,
+      "sha256": "0bb8b48472fe3b9b5e2ed0a7a36659db9a4ed28c04f33e3f2b8e09d959adbf59"
+    },
+    {
+      "path": "docs/frontend/screenshots/04_mobile_360.png",
+      "bytes": 45602,
+      "sha256": "a0d27a56b031b9b6d67f04b9765734237aecaddb46f1525a1cfb943ee2f8cbf1"
+    },
+    {
+      "path": "docs/frontend/screenshots/05_mobile_390.png",
+      "bytes": 52265,
+      "sha256": "d3f79b7e37403752323b0757c7f78318054345bfeadbc35109f3c565655387cd"
+    },
+    {
+      "path": "docs/frontend/screenshots/06_tablet_768.png",
+      "bytes": 92087,
+      "sha256": "1b7586795f48e0c9511e9b262dd953d3826ce87cfc79467d0ab2da8c5970b434"
+    },
+    {
+      "path": "docs/frontend/screenshots/07_laptop_1024.png",
+      "bytes": 83614,
+      "sha256": "d6a73a3bf5f16a70f4ec5f64ecdb2622bd01de59619673f478cd4f897e00fbbc"
+    },
+    {
+      "path": "docs/frontend/screenshots/08_desktop_1440.png",
+      "bytes": 95419,
+      "sha256": "3e385118e722bc7ebc071115f413d9570ec1368f9878eec43369246ea0f2fac2"
+    },
+    {
+      "path": "docs/frontend/screenshots/09_wide_1920.png",
+      "bytes": 106905,
+      "sha256": "eb3cb1dd3c99aef31236dffa880b81ca2163d032c2deff947c0637b91cf7c7c9"
+    },
+    {
+      "path": "docs/frontend/screenshots/10_real_api_v1_e2e_1280.png",
+      "bytes": 66607,
+      "sha256": "8f5db4541705a8070e8aa5f497ff9cdf2bc26e7fc1072ee28b477534a449a028"
+    },
+    {
+      "path": "frontend/.gitignore",
+      "bytes": 42,
+      "sha256": "67a2e1536b46e0707de81bce0542fee82c4858ea3c7119cfdcd60db47e09902e"
+    },
+    {
+      "path": "frontend/dist/.vite/manifest.json",
+      "bytes": 181,
+      "sha256": "d097840f3b8e3312861386b5c3618b124235c9cf032dc4fe6a8a7f75a394d01a"
+    },
+    {
+      "path": "frontend/dist/app.css",
+      "bytes": 23533,
+      "sha256": "a8f8f9705113b870999afeaa665813cfb947c1ed711d8ff59d7cb7acde5365a9"
+    },
+    {
+      "path": "frontend/dist/app.js",
+      "bytes": 416478,
+      "sha256": "cf38b8d1651431684406235bcc6c96f5832a179c0fbcf13629e41053b8038be0"
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "bytes": 457,
+      "sha256": "3b6219ccc4286cfb76909470e7665441db65633e16621803e52cf99d551f4a88"
+    },
+    {
+      "path": "frontend/eslint.config.js",
+      "bytes": 646,
+      "sha256": "dd868f30c0e3b296d2f097a7038a8fdb6b28283730bb24d1e5a2338aaa4014b1"
+    },
+    {
+      "path": "frontend/index.html",
+      "bytes": 397,
+      "sha256": "a749fd05123319aca5b9e5f3ceea6e65b6cf0c91222fcfe6fb2d08717b1fa853"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 196021,
+      "sha256": "f6ed1b76544fb60b1336912e24273b5e9625fc54cd4baf4e73717c3fd17d4d40"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 1063,
+      "sha256": "78856bdb4914ee74c78c93fd1060dc115219bd2d770bf34afffa7f3049f417b4"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "bytes": 1391,
+      "sha256": "2ad60cf0e88b3442d3a48427486ecd46755edeaece7bb8273578d0421936038e"
+    },
+    {
+      "path": "frontend/src/components/chat/ChatComposer.tsx",
+      "bytes": 4755,
+      "sha256": "06cf63d7b6b9b73c6105f2de66eaf1228cded6bc401fbd456633d9bb69b9d6f4"
+    },
+    {
+      "path": "frontend/src/components/chat/ChatWorkspace.tsx",
+      "bytes": 5218,
+      "sha256": "fbb7818a583d4a528fecabd76139e5bc00cbc69455d960e59c960bad4140bd45"
+    },
+    {
+      "path": "frontend/src/components/chat/MessageCards.tsx",
+      "bytes": 6806,
+      "sha256": "0b62549fe9eed597654727456131cb768b1ca2996d50c50c55921bf427b962f2"
+    },
+    {
+      "path": "frontend/src/components/chat/WelcomeState.tsx",
+      "bytes": 2598,
+      "sha256": "d8bdb2394bb726c8f887a20dc6167929cc4dccba0683d81e520c385f91507551"
+    },
+    {
+      "path": "frontend/src/components/citations/CitationCard.tsx",
+      "bytes": 1873,
+      "sha256": "11fa999f2a63c6b68ee46ef489f1223c5b6e5be8859b7362344554b251bc47b1"
+    },
+    {
+      "path": "frontend/src/components/citations/EvidenceDrawer.tsx",
+      "bytes": 1681,
+      "sha256": "119fd8e275d518e0c899e7b0e895ae8c3574008096f1fa57f2b05da1e7941290"
+    },
+    {
+      "path": "frontend/src/components/ui/ConfirmDialog.tsx",
+      "bytes": 3004,
+      "sha256": "6afc890d7e17a6f419198e6283510c23930abd8ca2df46ab4ab1b4358d373140"
+    },
+    {
+      "path": "frontend/src/components/ui/Primitives.tsx",
+      "bytes": 3570,
+      "sha256": "2789e180c707756e9813b45b763e9862d08679c431e7020fe46e544c526e63b4"
+    },
+    {
+      "path": "frontend/src/hooks/useAuthBootstrap.ts",
+      "bytes": 7029,
+      "sha256": "361c79f29a5d97d72423ddbe58c733f92c09867e9b0c9d482a160edbd58ad37b"
+    },
+    {
+      "path": "frontend/src/hooks/useChatActions.ts",
+      "bytes": 11345,
+      "sha256": "d3df0f25d303880ba761c818ba10d1e585a397f6078061972f1ce739fbf487b4"
+    },
+    {
+      "path": "frontend/src/hooks/useConversations.ts",
+      "bytes": 3794,
+      "sha256": "75467a19879e7c34e2caa58e2d1d62304744666aa26a8bc716d309e5663bc7f6"
+    },
+    {
+      "path": "frontend/src/layouts/AppLayout.tsx",
+      "bytes": 9137,
+      "sha256": "5bf64c11f4f021a6833adbbd910139003a2ac9e68c28ffc9bbda08e5347e2bef"
+    },
+    {
+      "path": "frontend/src/layouts/AuthLayout.tsx",
+      "bytes": 6766,
+      "sha256": "3b88ce668561e93e4a1a63f125b0a156195de66313c0f50ada5a707397a1551b"
+    },
+    {
+      "path": "frontend/src/layouts/SystemStatus.tsx",
+      "bytes": 4972,
+      "sha256": "46fd6b6a72e8bef2d7d8df9ee960566fdeea054da5ec0a147170a20a9571d4de"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "bytes": 616,
+      "sha256": "3e04736e041d3bfa122653b6398f7dd644b5508fb0a879fed9907814c65484fd"
+    },
+    {
+      "path": "frontend/src/schemas/api.ts",
+      "bytes": 5664,
+      "sha256": "1ff27b9c5b73d9064fe983ca863f70d817e05c1983d1e5f06e99ecc3ebb7fa1a"
+    },
+    {
+      "path": "frontend/src/services/apiClient.ts",
+      "bytes": 9845,
+      "sha256": "4e741fca4be753b91abee915413562d6a353eed5500f6c87c2dd38a18f7b0ef3"
+    },
+    {
+      "path": "frontend/src/stores/appStore.ts",
+      "bytes": 11903,
+      "sha256": "8cff1ea566fbeb03addb8feb5f03c97b59e959d2ac718596f273e4b8515b4e3e"
+    },
+    {
+      "path": "frontend/src/styles/global.css",
+      "bytes": 25592,
+      "sha256": "71618501f7d0e1a9d67635d610b81ae3f66f061b0c5e3be5792535e60da42f19"
+    },
+    {
+      "path": "frontend/src/styles/tokens.css",
+      "bytes": 3710,
+      "sha256": "f420f83aad8bec79407749b8cf67a27a7a1a06b60fdd510a21b0ade4f26bc908"
+    },
+    {
+      "path": "frontend/src/utils/validators.ts",
+      "bytes": 2199,
+      "sha256": "448664b773e3d7dd3023d70c23bf2872a0b97a2b3f46ab6dcd447dce6327645f"
+    },
+    {
+      "path": "frontend/tests/components.test.tsx",
+      "bytes": 7051,
+      "sha256": "d9d1e4877c6707211fa7309efb2b58583c233325dd8ff90f1ccbc06a64fc8486"
+    },
+    {
+      "path": "frontend/tests/lifecycle.test.tsx",
+      "bytes": 9679,
+      "sha256": "a2240a38c88457ec2bd0ad24e5a6e108f8e7e8bdb0ae0b3b435b5fad0d0a19fc"
+    },
+    {
+      "path": "frontend/tests/schemas.test.ts",
+      "bytes": 8164,
+      "sha256": "32b0d99ea71e402732788f8c62a52930e15b90ef7b97d0b90079ab517815486d"
+    },
+    {
+      "path": "frontend/tests/setup.ts",
+      "bytes": 165,
+      "sha256": "f6dacd0c48caa5c15c870a23f157a9801eea0c792f9c6e4d9a29374fa10b3e39"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "bytes": 656,
+      "sha256": "0c46f53b71684a719c5cd52fddb64a49bdf156796c15c1b43f475686d2aee56f"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "bytes": 1356,
+      "sha256": "517c2bf6240194e5854158260aab548a7cfc92fb490d6d08557af6ee6b94f027"
+    },
+    {
+      "path": "frontend/vitest.config.ts",
+      "bytes": 286,
+      "sha256": "0469fb1a9779552942bd40a2fb6b40578ec151afaa148640b939eee986e1430f"
+    },
+    {
+      "path": "tests/test_neurolex_react_e2e.py",
+      "bytes": 42111,
+      "sha256": "de5c170e8dbfb5289a41ce00043f106e90e909b9c112aa8b0c7651ed539fc136"
+    }
+  ]
+}
