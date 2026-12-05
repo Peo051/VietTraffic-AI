@@ -31,6 +31,8 @@ interface RequestOptions {
   timeoutMs?: number;
 }
 
+const MAX_RESPONSE_BYTES = 512 * 1024;
+
 async function rawRequest<T>(
   path: string,
   schema: z.ZodType<T> | null,
@@ -97,9 +99,38 @@ async function rawRequest<T>(
 
     let jsonBody: unknown = null;
     const contentType = response.headers.get("content-type") ?? "";
+    const contentLengthHeader = response.headers.get("content-length");
+    if (contentLengthHeader) {
+      const parsedLen = Number(contentLengthHeader);
+      if (Number.isFinite(parsedLen) && parsedLen > MAX_RESPONSE_BYTES) {
+        return {
+          ok: false,
+          status: response.status,
+          data: null,
+          errorCode: "RESPONSE_TOO_LARGE",
+          errorMessage: "Phản hồi máy chủ vượt quá giới hạn dung lượng an toàn.",
+          aborted: false,
+          timedOut: false,
+          malformed: true,
+        };
+      }
+    }
     if (contentType.includes("application/json")) {
       try {
-        jsonBody = await response.json();
+        const rawText = await response.text();
+        if (rawText.length > MAX_RESPONSE_BYTES) {
+          return {
+            ok: false,
+            status: response.status,
+            data: null,
+            errorCode: "RESPONSE_TOO_LARGE",
+            errorMessage: "Phản hồi máy chủ vượt quá giới hạn dung lượng an toàn.",
+            aborted: false,
+            timedOut: false,
+            malformed: true,
+          };
+        }
+        jsonBody = rawText.length > 0 ? JSON.parse(rawText) : null;
       } catch {
         jsonBody = null;
       }

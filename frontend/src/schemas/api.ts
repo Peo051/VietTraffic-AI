@@ -133,7 +133,7 @@ export const GraphLinkSchema = z
     source_vid: z.string().min(1),
     target_vid: z.string().min(1),
     relation: z.string().min(1),
-    provenance: z.record(z.unknown()),
+    provenance: z.record(z.string(), z.unknown()),
   })
   .strict();
 
@@ -143,11 +143,11 @@ export const InferencePipelineSchema = z
     adapter_version: z.string().min(1),
     candidate_budget: z.number().int(),
     temporal_filter_applied: z.literal(true),
-    counts: z.record(z.number().int()),
-    evidence_vids: z.array(z.string()),
-    graph_evidence_vids: z.array(z.string()),
-    citations: z.array(RuntimeCitationSchema),
-    graph_links: z.array(GraphLinkSchema),
+    counts: z.record(z.string(), z.number().int()),
+    evidence_vids: z.array(z.string()).max(200),
+    graph_evidence_vids: z.array(z.string()).max(200),
+    citations: z.array(RuntimeCitationSchema).max(200),
+    graph_links: z.array(GraphLinkSchema).max(200),
   })
   .strict();
 
@@ -161,14 +161,16 @@ export const LocalRetrievalResponseSchema = z
         snapshot_id: z.string().min(1),
         manifest_sha256: z.string().refine(isSha256Hex, "Invalid SHA-256 format"),
         temporal_filter_applied: z.literal(false),
-        candidates: z.array(
-          z
-            .object({
-              vid: z.string().min(1),
-              rrf_score: z.number().finite().nonnegative(),
-            })
-            .strict(),
-        ),
+        candidates: z
+          .array(
+            z
+              .object({
+                vid: z.string().min(1),
+                rrf_score: z.number().finite().nonnegative(),
+              })
+              .strict(),
+          )
+          .max(200),
         pipeline: InferencePipelineSchema,
       })
       .strict(),

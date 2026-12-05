@@ -8,7 +8,7 @@ import { useAppStore } from "./stores/appStore";
 export function App() {
   const authStatus = useAppStore((s) => s.authStatus);
   const theme = useAppStore((s) => s.theme);
-  const { refreshHealth, login, logout, handleSessionExpired } = useAuthBootstrap();
+  const { refreshHealth, login, logout, retryServerLogout, handleSessionExpired } = useAuthBootstrap();
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -26,12 +26,14 @@ export function App() {
         </div>
       ) : authStatus === "authenticated" ? (
         <AppLayout
-          onLogout={logout}
+          onLogout={async () => {
+            await logout();
+          }}
           onRefreshHealth={() => void refreshHealth()}
           onSessionExpired={(epoch) => void handleSessionExpired(epoch)}
         />
       ) : (
-        <AuthLayout onLogin={login} />
+        <AuthLayout onLogin={login} onRetryLogout={retryServerLogout} />
       )}
       <ToastRegion />
     </>

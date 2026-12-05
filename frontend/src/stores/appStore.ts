@@ -10,7 +10,7 @@ export type ChatTurnState =
   | "terminal_error";
 
 export interface BlockedNotice {
-  id: string;
+  messageId: string;
   text: string;
   createdAt: number;
 }
@@ -21,7 +21,7 @@ export interface ConversationClientState {
   pendingMessage: { message_id: string; text: string } | null;
   errorMessage: string | null;
   errorCode: string | null;
-  blockedNotices: BlockedNotice[];
+  lastBlockedNotice: BlockedNotice | null;
 }
 
 export interface ToastItem {
@@ -60,7 +60,7 @@ export function createEmptyConversationState(): ConversationClientState {
     pendingMessage: null,
     errorMessage: null,
     errorCode: null,
-    blockedNotices: [],
+    lastBlockedNotice: null,
   };
 }
 
@@ -89,10 +89,12 @@ function applyThemeSynchronously(theme: ThemeMode): void {
 export const NEW_CONVERSATION_KEY = "__new__";
 
 interface AppStore {
-  // Authentication & Epoch Isolation (PROD-FE-003)
+  // Authentication & Epoch Isolation (PROD-FE-003 / PROD-FE-012)
   authStatus: "checking" | "authenticated" | "unauthenticated";
+  authTransition: "idle" | "logging_in" | "logging_out";
   username: string | null;
   sessionExpired: boolean;
+  logoutWarning: string | null;
   authEpoch: number;
   authAbortController: AbortController;
 
@@ -114,6 +116,9 @@ interface AppStore {
 
   // Auth actions
   setAuthenticated: (username: string) => void;
+  beginLogin: () => number;
+  beginLogout: () => number;
+  finishAuthTransition: (epoch: number, logoutWarning?: string | null) => void;
   invalidateSession: (opts: { expired: boolean }) => number;
 
   // Runtime actions
@@ -128,7 +133,7 @@ interface AppStore {
     convKey: string,
     updater: (prev: ConversationClientState) => ConversationClientState,
   ) => void;
-  migrateNewConversationState: (newId: string) => void;
+  migrateNewConversationState: (newId: string, shouldActivate: boolean) => void;
 
   // UI actions
   setTheme: (theme: ThemeMode, persist?: boolean) => void;
@@ -153,8 +158,10 @@ const initialRuntime: RuntimeStatusState = {
 
 export const useAppStore = create<AppStore>((set, get) => ({
   authStatus: "checking",
+  authTransition: "idle",
   username: null,
   sessionExpired: false,
+  logoutWarning: null,
   authEpoch: 1,
   authAbortController: new AbortController(),
 
@@ -179,8 +186,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
     }
     set({
       authStatus: "authenticated",
+      authTransition: "idle",
       username,
       sessionExpired: false,
+      logoutWarning: null,
       authEpoch: identityChanged ? prev.authEpoch + 1 : prev.authEpoch,
       authAbortController: identityChanged ? new AbortController() : prev.authAbortController,
       // Always start clean on login/identity switch so no draft crosses accounts
@@ -192,14 +201,60 @@ export const useAppStore = create<AppStore>((set, get) => ({
     });
   },
 
+  beginLogin: () => {
+    const prev = get();
+    prev.authAbortController.abort(new DOMException("Login started", "AbortError"));
+    const nextEpoch = prev.authEpoch + 1;
+    set({
+      authTransition: "logging_in",
+      authEpoch: nextEpoch,
+      authAbortController: new AbortController(),
+    });
+    return nextEpoch;
+  },
+
+  beginLogout: () => {
+    const prev = get();
+    prev.authAbortController.abort(new DOMException("Logout started", "AbortError"));
+    const nextEpoch = prev.authEpoch + 1;
+    // PROD-FE-012: Immediately clear all previous-account sensitive client state
+    set({
+      authStatus: "unauthenticated",
+      authTransition: "logging_out",
+      username: null,
+      sessionExpired: false,
+      logoutWarning: null,
+      authEpoch: nextEpoch,
+      authAbortController: new AbortController(),
+      activeConversationId: null,
+      conversationStates: {},
+      evidenceOpen: false,
+      evidenceCitations: [],
+      mobileDrawerOpen: false,
+    });
+    return nextEpoch;
+  },
+
+  finishAuthTransition: (epoch, logoutWarning = null) => {
+    const prev = get();
+    // Stale transition from an older epoch must never mutate current state
+    if (prev.authEpoch !== epoch) return;
+    set({
+      authTransition: "idle",
+      logoutWarning,
+    });
+  },
+
   invalidateSession: ({ expired }) => {
     const prev = get();
     prev.authAbortController.abort(new DOMException("Session invalidated", "AbortError"));
     const nextEpoch = prev.authEpoch + 1;
     set({
       authStatus: "unauthenticated",
+      authTransition: "idle",
       username: null,
       sessionExpired: expired,
+      logoutWarning: null,
       authEpoch: nextEpoch,
       authAbortController: new AbortController(),
       activeConversationId: null,
@@ -278,14 +333,15 @@ export const useAppStore = create<AppStore>((set, get) => ({
       };
     }),
 
-  migrateNewConversationState: (newId) =>
+  migrateNewConversationState: (newId, shouldActivate) =>
     set((state) => {
       const draftState = state.conversationStates[NEW_CONVERSATION_KEY] ?? createEmptyConversationState();
       const nextStates = { ...state.conversationStates };
       delete nextStates[NEW_CONVERSATION_KEY];
       nextStates[newId] = draftState;
       return {
-        activeConversationId: newId,
+        // PROD-FE-013: Never override activeConversationId if the user navigated elsewhere
+        activeConversationId: shouldActivate ? newId : state.activeConversationId,
         conversationStates: nextStates,
       };
     }),

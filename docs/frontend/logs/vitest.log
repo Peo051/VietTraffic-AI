@@ -3,13 +3,16 @@
 > vitest run
 
 
-[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mE:/NCKH/CuocThi2_2026_wt_react_exec003/frontend[39m
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/NCKH/CuocThi2_2026_wt_react_exec003/frontend[39m
 
- [32m✓[39m tests/schemas.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 47[2mms[22m[39m
- [32m✓[39m tests/components.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 466[2mms[22m[39m
+ [32m✓[39m tests/schemas.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m tests/lifecycle.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 214[2mms[22m[39m
+ [32m✓[39m tests/components.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 529[2mms[22m[39m
+   [32m✓[39m Safe Markdown & Future Legal Cards [2m(4)[22m
+     [33m[2m✓[22m[39m renders AssistantMessage safely without executing raw HTML or javascript: links[33m 320[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
-[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
-[2m   Start at [22m 01:39:15
-[2m   Duration [22m 16.41s[2m (transform 627ms, setup 3.32s, collect 9.52s, tests 512ms, environment 7.45s, prepare 1.13s)[22m
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 10:30:08
+[2m   Duration [22m 15.13s[2m (import 54%, environment 25%, setup 13%, transform 4%, tests 3%, worker 1%)[22m
 

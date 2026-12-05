@@ -102,7 +102,9 @@ export function useChatActions(onSessionExpired: (epoch: number) => void) {
         }
 
         convId = createRes.data.id;
-        useAppStore.getState().migrateNewConversationState(convId);
+        // PROD-FE-013: Only activate the newly created conversation if the user is still on New Chat
+        const stillOnNewChat = useAppStore.getState().activeConversationId === null;
+        useAppStore.getState().migrateNewConversationState(convId, stillOnNewChat);
         queryClient.setQueryData(conversationDetailQueryKey(username, epoch, convId), createRes.data);
         void queryClient.invalidateQueries({ queryKey: conversationsQueryKey(username, epoch) });
       }
@@ -156,14 +158,11 @@ export function useChatActions(onSessionExpired: (epoch: number) => void) {
           pendingMessage: null,
           errorCode: null,
           errorMessage: null,
-          blockedNotices: [
-            ...prev.blockedNotices,
-            {
-              id: generateMessageId(),
-              text: "Câu hỏi của bạn đã được lưu trong lịch sử hội thoại. Tuy nhiên, chức năng trả lời pháp lý công khai hiện chưa được cấp phép trên máy chủ (LEGAL_ANSWER_BLOCKED).",
-              createdAt: Date.now(),
-            },
-          ],
+          lastBlockedNotice: {
+            messageId,
+            text: "Câu hỏi của bạn đã được lưu trong lịch sử hội thoại. Tuy nhiên, chức năng trả lời pháp lý công khai hiện chưa được cấp phép trên máy chủ (LEGAL_ANSWER_BLOCKED).",
+            createdAt: Date.now(),
+          },
         }));
 
         await Promise.all([

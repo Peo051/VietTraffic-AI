@@ -1,16 +1,19 @@
 import React, { useState } from "react";
-import { AlertCircle, Eye, EyeOff, Loader2, Moon, Sun } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Moon, RotateCcw, Sun } from "lucide-react";
 import { BrandMark, Button, IconButton } from "../components/ui/Primitives";
 import { useAppStore } from "../stores/appStore";
 
 export interface AuthLayoutProps {
   onLogin: (username: string, password: string) => Promise<{ ok: boolean; errorMessage: string | null }>;
+  onRetryLogout?: () => Promise<unknown>;
 }
 
-export function AuthLayout({ onLogin }: AuthLayoutProps) {
+export function AuthLayout({ onLogin, onRetryLogout }: AuthLayoutProps) {
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const sessionExpired = useAppStore((s) => s.sessionExpired);
+  const logoutWarning = useAppStore((s) => s.logoutWarning);
+  const authTransition = useAppStore((s) => s.authTransition);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,15 +21,17 @@ export function AuthLayout({ onLogin }: AuthLayoutProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isBusy = submitting || authTransition === "logging_out" || authTransition === "logging_in";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (isBusy) return;
     setError(null);
     setSubmitting(true);
     try {
       const result = await onLogin(username, password);
-      if (!result.ok) {
-        setError(result.errorMessage ?? "Đăng nhập không thành công.");
+      if (!result.ok && result.errorMessage) {
+        setError(result.errorMessage);
       }
     } finally {
       setSubmitting(false);
@@ -65,6 +70,29 @@ export function AuthLayout({ onLogin }: AuthLayoutProps) {
             </div>
           ) : null}
 
+          {logoutWarning ? (
+            <div className="auth-alert auth-alert--warn" role="alert" data-testid="logout-warning">
+              <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <span>{logoutWarning}</span>
+                {onRetryLogout ? (
+                  <div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={isBusy}
+                      onClick={() => void onRetryLogout()}
+                      data-testid="retry-logout-btn"
+                    >
+                      <RotateCcw size={14} aria-hidden="true" />
+                      Thử thu hồi phiên máy chủ
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
           {error ? (
             <div className="auth-alert" role="alert" data-testid="login-error">
               <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
@@ -87,7 +115,7 @@ export function AuthLayout({ onLogin }: AuthLayoutProps) {
                 placeholder="Nhập tên đăng nhập"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                disabled={submitting}
+                disabled={isBusy}
               />
             </div>
 
@@ -106,22 +134,26 @@ export function AuthLayout({ onLogin }: AuthLayoutProps) {
                   placeholder="Nhập mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  disabled={submitting}
+                  disabled={isBusy}
                 />
                 <IconButton
                   label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                   className="nl-input__action"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  disabled={submitting}
+                  disabled={isBusy}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </IconButton>
               </div>
             </div>
 
-            <Button type="submit" variant="primary" fullWidth disabled={submitting} data-testid="login-submit">
-              {submitting ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
-              {submitting ? "Đang xác thực..." : "Đăng nhập"}
+            <Button type="submit" variant="primary" fullWidth disabled={isBusy} data-testid="login-submit">
+              {isBusy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
+              {authTransition === "logging_out"
+                ? "Đang hoàn tất đăng xuất..."
+                : isBusy
+                  ? "Đang xác thực..."
+                  : "Đăng nhập"}
             </Button>
           </form>
 

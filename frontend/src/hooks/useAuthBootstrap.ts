@@ -3,6 +3,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../services/apiClient";
 import { useAppStore } from "../stores/appStore";
 
+export interface LogoutResult {
+  serverConfirmed: boolean;
+  warningMessage: string | null;
+}
+
 export function useAuthBootstrap() {
   const queryClient = useQueryClient();
   const bootedRef = useRef(false);
@@ -37,7 +42,7 @@ export function useAuthBootstrap() {
   const handleSessionExpired = useCallback(
     async (originEpoch: number) => {
       const store = useAppStore.getState();
-      // PROD-FE-003: Stale 401 from a previous auth epoch must never invalidate a newer session
+      // PROD-FE-003 / PROD-FE-012: Stale 401 from an older auth epoch must never invalidate a newer session
       if (store.authEpoch !== originEpoch) {
         return;
       }
@@ -79,19 +84,44 @@ export function useAuthBootstrap() {
 
   const login = useCallback(
     async (username: string, password: string): Promise<{ ok: boolean; errorMessage: string | null }> => {
+      const store = useAppStore.getState();
+      // PROD-FE-012: Serialize login/logout transitions so a pending logout cannot race with Account B login
+      if (store.authTransition === "logging_out") {
+        return {
+          ok: false,
+          errorMessage: "Đang hoàn tất đăng xuất phiên trước trên máy chủ. Vui lòng đợi trong giây lát.",
+        };
+      }
+      if (store.authTransition === "logging_in") {
+        return { ok: false, errorMessage: null };
+      }
+
       const trimmedUser = username.trim();
       if (!trimmedUser || !password) {
         return { ok: false, errorMessage: "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu." };
       }
 
-      const res = await apiClient.login(trimmedUser, password);
+      const loginEpoch = store.beginLogin();
+      const signal = useAppStore.getState().authAbortController.signal;
+      const res = await apiClient.login(trimmedUser, password, signal);
+
+      // PROD-FE-012: Stale login response from an invalidated epoch must be ignored
+      if (res.aborted || useAppStore.getState().authEpoch !== loginEpoch) {
+        return { ok: false, errorMessage: null };
+      }
+
       if (res.ok && res.data) {
         await queryClient.cancelQueries();
         queryClient.clear();
+        if (useAppStore.getState().authEpoch !== loginEpoch) {
+          return { ok: false, errorMessage: null };
+        }
         useAppStore.getState().setAuthenticated(res.data.user.username);
         void refreshHealth();
         return { ok: true, errorMessage: null };
       }
+
+      useAppStore.getState().finishAuthTransition(loginEpoch, useAppStore.getState().logoutWarning);
 
       if (res.malformed) {
         return {
@@ -122,20 +152,43 @@ export function useAuthBootstrap() {
     [queryClient, refreshHealth],
   );
 
-  const logout = useCallback(async () => {
-    // PROD-FE-003: Immediately invalidate client epoch and abort in-flight requests
-    useAppStore.getState().invalidateSession({ expired: false });
+  const performServerLogout = useCallback(async (): Promise<LogoutResult> => {
+    const store = useAppStore.getState();
+    // PROD-FE-012: Immediately clear sensitive previous-account state, bump epoch, and abort old requests
+    const logoutEpoch = store.beginLogout();
     await queryClient.cancelQueries();
     queryClient.clear();
-    // Best-effort server logout cookie clear
-    await apiClient.logout();
-    useAppStore.getState().pushToast("Đã đăng xuất an toàn.");
+
+    const res = await apiClient.logout();
+
+    // Stale logout response must never affect a newer auth epoch/account
+    if (useAppStore.getState().authEpoch !== logoutEpoch) {
+      return { serverConfirmed: false, warningMessage: null };
+    }
+
+    // Exact API v1.0.0 contract: HTTP 204 confirms server session revocation
+    if (res.status === 204) {
+      useAppStore.getState().finishAuthTransition(logoutEpoch, null);
+      useAppStore.getState().pushToast("Đã đăng xuất và thu hồi phiên trên máy chủ.");
+      return { serverConfirmed: true, warningMessage: null };
+    }
+
+    const detail = res.timedOut
+      ? "yêu cầu hết thời gian chờ"
+      : res.status === 0
+        ? "mất kết nối mạng"
+        : `máy chủ trả mã HTTP ${res.status}`;
+
+    const warning = `Đã xóa dữ liệu trên trình duyệt, nhưng chưa thể xác nhận thu hồi phiên trên máy chủ (${detail}). Vui lòng thử thu hồi lại trước khi rời khỏi thiết bị dùng chung.`;
+    useAppStore.getState().finishAuthTransition(logoutEpoch, warning);
+    return { serverConfirmed: false, warningMessage: warning };
   }, [queryClient]);
 
   return {
     refreshHealth,
     login,
-    logout,
+    logout: performServerLogout,
+    retryServerLogout: performServerLogout,
     handleSessionExpired,
   };
 }

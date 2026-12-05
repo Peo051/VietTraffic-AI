@@ -37,11 +37,11 @@ export function ChatWorkspace({ onSessionExpired }: ChatWorkspaceProps) {
   const hasAnyContent =
     serverMessages.length > 0 ||
     Boolean(convState.pendingMessage) ||
-    convState.blockedNotices.length > 0;
+    Boolean(convState.lastBlockedNotice);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [serverMessages.length, convState.pendingMessage?.message_id, convState.blockedNotices.length]);
+  }, [serverMessages.length, convState.pendingMessage?.message_id, convState.lastBlockedNotice?.messageId]);
 
   const handleSelectSuggestion = (question: string) => {
     setDraft(convKey, question);
@@ -93,12 +93,15 @@ export function ChatWorkspace({ onSessionExpired }: ChatWorkspaceProps) {
                   />
                 ) : null}
 
-                {convState.blockedNotices.map((notice) => (
-                  <BlockedCard key={notice.id} text={notice.text} />
-                ))}
+                {convState.lastBlockedNotice ? (
+                  <BlockedCard
+                    key={convState.lastBlockedNotice.messageId}
+                    text={convState.lastBlockedNotice.text}
+                  />
+                ) : null}
 
                 {serverMessages.length > 0 &&
-                convState.blockedNotices.length === 0 &&
+                !convState.lastBlockedNotice &&
                 !convState.pendingMessage ? (
                   <div className="history-restriction-note" role="status" data-testid="history-restriction-note">
                     Các câu hỏi trên đã được lưu trong lịch sử hội thoại. Chức năng trả lời pháp lý hiện chưa được kích hoạt nên không có phản hồi AI đang được tạo.

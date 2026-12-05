@@ -422,6 +422,8 @@ def run_suite() -> dict[str, Any]:
                 # PROD-FE-010: Must show "Đang chờ thử lại", NOT "Đang gửi..."
                 last_status = page.get_by_test_id("user-message-status").last.inner_text()
                 assert last_status == "Đang chờ thử lại", f"Expected 'Đang chờ thử lại', got {last_status!r}"
+                # Minor UI check (EXEC-005 Sec 7): Only ONE BlockedCard shown (no repeated identical cards)
+                assert page.get_by_test_id("blocked-card").count() == 1, "Duplicate BlockedCards stacked!"
                 a11y_audit["error_state"] = audit_a11y_state(page, "error_state")
                 settle_frames(page)
                 page.screenshot(path=str(SCREENSHOT_DIR / "07_retryable_error_desktop.png"), full_page=True)
@@ -505,7 +507,10 @@ def run_suite() -> dict[str, Any]:
                 page.get_by_test_id("system-status-trigger").click()
                 page.get_by_role("button", name="Làm mới").click()
                 page.wait_for_timeout(250)
-                assert "ready" in page.get_by_test_id("status-public-answer").inner_text().lower()
+                assert page.get_by_test_id("status-public-answer").inner_text().strip() == "ready"
+                # PROD-FE-014: Even with server public_answer=ready, effective legal status under API v1.0.0 stays unavailable
+                assert "chưa khả dụng" in page.get_by_test_id("status-effective-legal").inner_text().lower()
+                assert "khóa" in page.get_by_test_id("system-status-trigger").inner_text().lower()
                 page.keyboard.press("Escape")
                 page.locator("#chat-composer-input").fill("Case B ready + 200 ANSWER")
                 page.get_by_test_id("send-chat-btn").click()
@@ -515,6 +520,7 @@ def run_suite() -> dict[str, Any]:
                 page.unroute("**/health/ready", fake_ready_public_answer)
                 page.unroute("**/api/v1/chat", fake_200_answer)
                 record("11b_prod_fe_007_case_b_ready_200_rejected", "INTERCEPTED_MOCK")
+                record("19_prod_fe_014_effective_legal_status_blocked_and_ready", "INTERCEPTED_MOCK")
 
                 # 12. [INTERCEPTED_MOCK] Malformed readiness & conversation list fail closed
                 def malformed_ready(route: Route) -> None:
@@ -625,6 +631,115 @@ def run_suite() -> dict[str, Any]:
                         page.screenshot(path=str(SCREENSHOT_DIR / "11_mobile_390_dark.png"), full_page=True)
                 ctx.close()
                 record("15_responsive_6_viewports_light_dark_and_a11y", "REAL_HTTP")
+
+                # 16. [REAL_HTTP] Real HTTP logout 204 confirms server revocation & reload stays unauthenticated
+                ctx2, page2 = new_page(1440, 900)
+                login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
+                logout_via_ui(page2)
+                assert page2.get_by_test_id("logout-warning").count() == 0
+                page2.reload(wait_until="networkidle")
+                page2.get_by_test_id("auth-layout").wait_for(state="visible", timeout=8000)
+                record("16_real_http_logout_204_revokes_session", "REAL_HTTP")
+
+                # 17. [INTERCEPTED_MOCK] Logout HTTP 503 -> unconfirmed warning, NO success toast, reload & retry 204
+                login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
+
+                def fail_logout_503(route: Route) -> None:
+                    route.fulfill(
+                        status=503,
+                        content_type="application/json",
+                        body=json.dumps({"error": {"code": "SERVICE_UNAVAILABLE", "message": "Unavailable"}}),
+                    )
+
+                page2.route("**/api/v1/auth/logout", fail_logout_503)
+                logout_via_ui(page2)
+                page2.get_by_test_id("logout-warning").wait_for(state="visible", timeout=5000)
+                assert "HTTP 503" in page2.get_by_test_id("logout-warning").inner_text()
+                assert page2.get_by_test_id("toast-item").count() == 0, "False success toast shown on 503 logout!"
+                # Retry server logout against real backend 204
+                page2.unroute("**/api/v1/auth/logout", fail_logout_503)
+                page2.get_by_test_id("retry-logout-btn").click()
+                page2.wait_for_timeout(400)
+                assert page2.get_by_test_id("logout-warning").count() == 0
+                page2.reload(wait_until="networkidle")
+                page2.get_by_test_id("auth-layout").wait_for(state="visible", timeout=8000)
+                record("17_logout_503_unconfirmed_warning_and_retry_204", "INTERCEPTED_MOCK")
+
+                # 18. [INTERCEPTED_MOCK] PROD-FE-013 Delayed create-conversation + rapid navigation to existing conversation
+                login_via_ui(page2, harness.base_url, "bob", "BobPass#2026")
+                # First create one existing conversation for Bob
+                page2.locator("#chat-composer-input").fill("Hội thoại gốc của Bob")
+                page2.get_by_test_id("send-chat-btn").click()
+                page2.get_by_test_id("blocked-card").wait_for(state="visible", timeout=8000)
+                orig_conv_id = page2.get_by_test_id("conversation-item").first.get_attribute("data-conversation-id")
+                assert orig_conv_id
+
+                # Start a NEW conversation with delayed POST /api/v1/conversations
+                before_count = page2.get_by_test_id("conversation-item").count()
+                bob_cookie = "; ".join(f"{c['name']}={c['value']}" for c in ctx2.cookies())
+                page2.get_by_test_id("new-chat-btn").click()
+
+                class _DelayProxyHandler(BaseHTTPRequestHandler):
+                    def do_POST(self) -> None:
+                        time.sleep(0.55)
+                        length = int(self.headers.get("Content-Length", "0"))
+                        raw_body = self.rfile.read(length) if length else b""
+                        import urllib.request
+
+                        req = urllib.request.Request(
+                            f"{harness.base_url}/api/v1/conversations",
+                            data=raw_body,
+                            method="POST",
+                            headers={
+                                "Content-Type": "application/json",
+                                "Cookie": bob_cookie,
+                                "Origin": harness.base_url,
+                                "Sec-Fetch-Site": "same-origin",
+                            },
+                        )
+                        with urllib.request.urlopen(req) as resp:
+                            data = resp.read()
+                            self.send_response(resp.status)
+                            self.send_header("Content-Type", "application/json; charset=utf-8")
+                            self.send_header("Content-Length", str(len(data)))
+                            self.end_headers()
+                            self.wfile.write(data)
+
+                    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                        return
+
+                nav_srv = ThreadingHTTPServer(("127.0.0.1", 0), _DelayProxyHandler)
+                nav_port = nav_srv.server_address[1]
+                threading.Thread(target=nav_srv.serve_forever, daemon=True).start()
+                nav_delayed = {"done": False}
+
+                def delay_create_once(route: Route) -> None:
+                    if route.request.method == "POST" and not nav_delayed["done"]:
+                        nav_delayed["done"] = True
+                        route.continue_(url=f"http://127.0.0.1:{nav_port}/api/v1/conversations")
+                    else:
+                        route.continue_()
+
+                try:
+                    page2.route("**/api/v1/conversations", delay_create_once)
+                    page2.locator("#chat-composer-input").fill("Câu hỏi tạo trễ để test navigation race")
+                    page2.get_by_test_id("send-chat-btn").click()
+                    page2.wait_for_timeout(120)
+                    # Rapidly navigate back to Bob's original conversation while createConversation is in flight
+                    page2.locator(f'[data-conversation-id="{orig_conv_id}"]').click()
+                    page2.wait_for_timeout(1100)
+                    # Active conversation MUST remain orig_conv_id (NOT hijacked by delayed new conversation)
+                    active_title = page2.get_by_test_id("active-conversation-title").inner_text()
+                    assert "Hội thoại gốc của Bob" in active_title, f"Navigation hijacked to {active_title!r}"
+                    # And Bob must now have before_count + 1 conversations (new message NOT lost & NOT duplicated)
+                    assert page2.get_by_test_id("conversation-item").count() == before_count + 1
+                    page2.unroute("**/api/v1/conversations", delay_create_once)
+                finally:
+                    nav_srv.shutdown()
+                    nav_srv.server_close()
+
+                ctx2.close()
+                record("18_delayed_create_conversation_navigation_race", "INTERCEPTED_MOCK")
 
                 browser.close()
         finally:

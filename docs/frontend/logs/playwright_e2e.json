@@ -49,6 +49,10 @@
       "mode": "INTERCEPTED_MOCK",
       "status": "PASS"
     },
+    "19_prod_fe_014_effective_legal_status_blocked_and_ready": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
     "12_malformed_readiness_fail_closed": {
       "mode": "INTERCEPTED_MOCK",
       "status": "PASS"
@@ -63,6 +67,18 @@
     },
     "15_responsive_6_viewports_light_dark_and_a11y": {
       "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "16_real_http_logout_204_revokes_session": {
+      "mode": "REAL_HTTP",
+      "status": "PASS"
+    },
+    "17_logout_503_unconfirmed_warning_and_retry_204": {
+      "mode": "INTERCEPTED_MOCK",
+      "status": "PASS"
+    },
+    "18_delayed_create_conversation_navigation_race": {
+      "mode": "INTERCEPTED_MOCK",
       "status": "PASS"
     }
   },

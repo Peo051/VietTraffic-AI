@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "../components/ui/Primitives";
+import {
+  LEGAL_ANSWER_CONTRACT_APPROVED,
+  SUPPORTED_CHAT_CONTRACT_VERSION,
+} from "../services/apiClient";
 import { useAppStore } from "../stores/appStore";
 
 export function SystemStatus({ onRefresh }: { onRefresh: () => void }) {
@@ -26,10 +30,15 @@ export function SystemStatus({ onRefresh }: { onRefresh: () => void }) {
     };
   }, [open]);
 
+  // PROD-FE-014: Effective legal feature availability requires BOTH server publication
+  // AND an explicitly approved client legal-response contract (not just runtime.publicAnswer === "ready").
+  const effectiveLegalAnswersAvailable =
+    LEGAL_ANSWER_CONTRACT_APPROVED && runtime.publicAnswer === "ready";
+
   const dotClass =
     runtime.live === "no" || runtime.readinessMalformed
       ? "status-dot status-dot--error"
-      : runtime.publicAnswer === "ready"
+      : effectiveLegalAnswersAvailable
         ? "status-dot status-dot--ok"
         : "status-dot status-dot--warn";
 
@@ -38,9 +47,15 @@ export function SystemStatus({ onRefresh }: { onRefresh: () => void }) {
       ? "Mất kết nối"
       : runtime.readinessMalformed
         ? "Lỗi readiness"
-        : runtime.publicAnswer === "ready"
+        : effectiveLegalAnswersAvailable
           ? "Sẵn sàng"
           : "Trả lời đang khóa";
+
+  const effectiveLegalLabel = effectiveLegalAnswersAvailable
+    ? "Khả dụng"
+    : !LEGAL_ANSWER_CONTRACT_APPROVED
+      ? `Chưa khả dụng (hợp đồng API v${SUPPORTED_CHAT_CONTRACT_VERSION})`
+      : "Chưa khả dụng (máy chủ đang khóa)";
 
   return (
     <div className="status-popover-wrap" ref={wrapRef}>
@@ -88,14 +103,24 @@ export function SystemStatus({ onRefresh }: { onRefresh: () => void }) {
               {runtime.m9Artifacts}
             </span>
 
-            <span className="status-grid__key">Trả lời pháp lý</span>
+            <span className="status-grid__key">Máy chủ (public_answer)</span>
             <span className="status-grid__val" data-testid="status-public-answer">
-              {runtime.publicAnswer === "ready" ? "Đã mở (ready)" : "Đang khóa (blocked)"}
+              {runtime.publicAnswer}
+            </span>
+
+            <span className="status-grid__key">Hợp đồng client</span>
+            <span className="status-grid__val" data-testid="status-client-contract">
+              API v{SUPPORTED_CHAT_CONTRACT_VERSION} (chỉ lưu câu hỏi)
+            </span>
+
+            <span className="status-grid__key">Hiệu lực trả lời pháp lý</span>
+            <span className="status-grid__val" data-testid="status-effective-legal">
+              {effectiveLegalLabel}
             </span>
           </div>
 
           <p className="status-popover__note">
-            Trạng thái hiển thị tách biệt giữa kết nối ứng dụng, readiness máy chủ và quyền phát hành câu trả lời pháp lý công khai theo hợp đồng API v1.0.0.
+            Trạng thái hiển thị tách biệt giữa tín hiệu máy chủ, phạm vi hợp đồng API v{SUPPORTED_CHAT_CONTRACT_VERSION} của giao diện và hiệu lực phát hành trả lời pháp lý thực tế.
           </p>
         </div>
       ) : null}
